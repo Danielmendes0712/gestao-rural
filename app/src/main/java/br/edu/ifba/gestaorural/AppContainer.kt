@@ -1,9 +1,13 @@
 package br.edu.ifba.gestaorural
 
 import android.content.Context
+import br.edu.ifba.gestaorural.data.local.AppDatabase
 
 /**
  * Injeção manual de dependências.
- * Na etapa 2 passará a criar o banco de dados (Room) e os repositórios.
+ * O banco é criado na primeira vez que for usado. Os repositórios entram na etapa 3.
  */
-class AppContainer(private val context: Context)
+class AppContainer(private val context: Context) {
+
+    val banco: AppDatabase by lazy { AppDatabase.criar(context) }
+}

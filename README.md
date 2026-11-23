@@ -62,6 +62,17 @@ Testes instrumentados (banco Room em memória). Precisam de um aparelho ou emula
 
 Os relatórios ficam em `app/build/reports/tests/`.
 
+Em máquinas com pouca memória, os testes instrumentados podem rodar num celular conectado por USB, sem passar pelo Gradle:
+
+```bash
+./gradlew assembleDebug assembleDebugAndroidTest
+adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w br.edu.ifba.gestaorural.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+O esquema do banco é exportado pelo Room em `app/schemas/`.
+
 ## Estrutura de pastas
 
 ```
@@ -96,7 +107,7 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | Etapa | Conteúdo | Situação |
 |---|---|---|
 | 1 | Criação do projeto, dependências, tema, navegação vazia, README | Concluída |
-| 2 | Camada de dados e `domain/calculo` com testes | Pendente |
+| 2 | Camada de dados e `domain/calculo` com testes | Concluída (30 unitários e 15 instrumentados passando) |
 | 3 | Primeiro acesso, configurações, áreas, culturas e unidades | Pendente |
 | 4 | Início e lançamentos | Pendente |
 | 5 | Equipamentos e aviso de manutenção | Pendente |
