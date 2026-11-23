@@ -11,6 +11,12 @@ data class Periodo(val inicio: LocalDate, val fim: LocalDate) {
 
     fun contem(data: LocalDate): Boolean = !data.isBefore(inicio) && !data.isAfter(fim)
 
+    /** Mês anterior ao mês de [inicio] (usado pelo seletor de mês). */
+    fun mesAnterior(): Periodo = mesDe(inicio.minusMonths(1))
+
+    /** Mês seguinte ao mês de [inicio]. */
+    fun mesSeguinte(): Periodo = mesDe(inicio.plusMonths(1))
+
     companion object {
         /** Do primeiro ao último dia do mês da [data]. */
         fun mesDe(data: LocalDate): Periodo =

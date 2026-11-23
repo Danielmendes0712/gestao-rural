@@ -3,10 +3,12 @@ package br.edu.ifba.gestaorural.ui.navegacao
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import br.edu.ifba.gestaorural.R
+import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 
 /** Rotas de navegação do aplicativo. */
 object Rotas {
     const val ARG_ID = "id"
+    const val ARG_TIPO = "tipo"
 
     const val PRIMEIRO_ACESSO = "primeiro_acesso"
     const val INICIO = "inicio"
@@ -18,7 +20,13 @@ object Rotas {
     const val CULTURA_DETALHE = "cultura/{$ARG_ID}"
     const val CULTURA_FORMULARIO = "cultura_formulario?$ARG_ID={$ARG_ID}"
 
+    const val LANCAMENTO = "lancamento/{$ARG_TIPO}?$ARG_ID={$ARG_ID}"
+
     fun culturaDetalhe(id: Long) = "cultura/$id"
+
+    /** Sem [id] = novo lançamento. */
+    fun lancamento(tipo: TipoLancamento, id: Long? = null) =
+        if (id == null) "lancamento/${tipo.name}" else "lancamento/${tipo.name}?$ARG_ID=$id"
 
     /** Sem [id] = nova cultura. */
     fun culturaFormulario(id: Long? = null) =

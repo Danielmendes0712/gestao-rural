@@ -11,6 +11,8 @@ import br.edu.ifba.gestaorural.data.local.entity.Propriedade
 import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
 import br.edu.ifba.gestaorural.data.repository.CulturaDetalhe
 import br.edu.ifba.gestaorural.data.repository.CulturaRepository
+import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
+import br.edu.ifba.gestaorural.data.repository.LancamentosDaCultura
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.ResultadoOperacao
 import br.edu.ifba.gestaorural.data.repository.UnidadeMedidaRepository
@@ -32,6 +34,7 @@ data class EstadoCulturaDetalhe(
     val carregando: Boolean = true,
     val detalhe: CulturaDetalhe? = null,
     val propriedade: Propriedade? = null,
+    val lancamentos: LancamentosDaCultura = LancamentosDaCultura(emptyList(), emptyList(), emptyList()),
 )
 
 class CulturaDetalheViewModel(
@@ -39,6 +42,7 @@ class CulturaDetalheViewModel(
     propriedadeRepository: PropriedadeRepository,
     private val culturaRepository: CulturaRepository,
     private val unidadeRepository: UnidadeMedidaRepository,
+    lancamentoRepository: LancamentoRepository,
 ) : ViewModel() {
 
     val id: Long = estadoSalvo.get<Long>(Rotas.ARG_ID) ?: 0L
@@ -46,7 +50,8 @@ class CulturaDetalheViewModel(
     val estado: StateFlow<EstadoCulturaDetalhe> = combine(
         culturaRepository.observarDetalhe(id, Periodo.mesDe(LocalDate.now())),
         propriedadeRepository.observarPrincipal(),
-    ) { detalhe, propriedade -> EstadoCulturaDetalhe(false, detalhe, propriedade) }
+        lancamentoRepository.observarDaCultura(id),
+    ) { detalhe, propriedade, lancamentos -> EstadoCulturaDetalhe(false, detalhe, propriedade, lancamentos) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoCulturaDetalhe())
 
     private val canalMensagens = Channel<Int>(Channel.BUFFERED)

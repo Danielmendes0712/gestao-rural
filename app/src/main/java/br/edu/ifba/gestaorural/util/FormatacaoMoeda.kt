@@ -15,6 +15,10 @@ object FormatacaoMoeda {
         return valor.movePointRight(2).longValueExact()
     }
 
+    /** Valor para preencher um campo de edição: 30000 → "300,00" (sem "R$"). */
+    fun formatarParaCampo(centavos: Long): String =
+        DecimalFormat("#,##0.00", NumeroBrasileiro.SIMBOLOS).format(BigDecimal.valueOf(centavos, 2))
+
     /** 125000 → "R$ 1.250,00"; -9000 → "-R$ 90,00". */
     fun formatarCentavos(centavos: Long): String {
         val formato = DecimalFormat("#,##0.00", NumeroBrasileiro.SIMBOLOS)

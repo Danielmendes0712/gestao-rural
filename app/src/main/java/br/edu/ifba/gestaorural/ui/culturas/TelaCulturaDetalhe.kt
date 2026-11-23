@@ -33,6 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
+import br.edu.ifba.gestaorural.data.repository.ItemLancamento
+import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 import br.edu.ifba.gestaorural.ui.componentes.BotaoAdicionar
 import br.edu.ifba.gestaorural.ui.componentes.BotaoComIcone
 import br.edu.ifba.gestaorural.ui.componentes.ColetarMensagens
@@ -40,6 +42,7 @@ import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
 import br.edu.ifba.gestaorural.ui.componentes.DialogoUnidade
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
 import br.edu.ifba.gestaorural.ui.componentes.LinhaInformacao
+import br.edu.ifba.gestaorural.ui.componentes.LinhaLancamento
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.TituloSecao
@@ -52,6 +55,7 @@ import br.edu.ifba.gestaorural.ui.componentes.textoQuantidade
 @Composable
 fun TelaCulturaDetalhe(
     aoEditar: (Long) -> Unit,
+    aoAbrirLancamento: (TipoLancamento, Long) -> Unit,
     aoVoltar: () -> Unit,
     vm: CulturaDetalheViewModel = viewModel(
         factory = fabricaViewModel {
@@ -60,6 +64,7 @@ fun TelaCulturaDetalhe(
                 it.propriedadeRepository,
                 it.culturaRepository,
                 it.unidadeMedidaRepository,
+                it.lancamentoRepository,
             )
         }
     ),
@@ -136,6 +141,25 @@ fun TelaCulturaDetalhe(
             )
         }
 
+        SecaoLancamentos(
+            titulo = stringResource(R.string.cultura_ultimas_colheitas),
+            vazio = stringResource(R.string.cultura_sem_colheitas),
+            itens = estado.lancamentos.colheitas,
+            aoAbrir = aoAbrirLancamento,
+        )
+        SecaoLancamentos(
+            titulo = stringResource(R.string.cultura_ultimas_vendas),
+            vazio = stringResource(R.string.cultura_sem_vendas),
+            itens = estado.lancamentos.vendas,
+            aoAbrir = aoAbrirLancamento,
+        )
+        SecaoLancamentos(
+            titulo = stringResource(R.string.cultura_ultimos_gastos),
+            vazio = stringResource(R.string.cultura_sem_gastos),
+            itens = estado.lancamentos.gastos,
+            aoAbrir = aoAbrirLancamento,
+        )
+
         TituloSecao(stringResource(R.string.cultura_unidades_proprias), Modifier.padding(top = 8.dp))
         Text(
             stringResource(R.string.cultura_unidades_proprias_explicacao),
@@ -198,5 +222,25 @@ fun TelaCulturaDetalhe(
             aoExcluir = vm::excluirUnidade,
             aoFechar = vm::fecharUnidade,
         )
+    }
+}
+
+@Composable
+private fun SecaoLancamentos(
+    titulo: String,
+    vazio: String,
+    itens: List<ItemLancamento>,
+    aoAbrir: (TipoLancamento, Long) -> Unit,
+) {
+    TituloSecao(titulo, Modifier.padding(top = 8.dp))
+    if (itens.isEmpty()) {
+        Text(vazio, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    } else {
+        Card(Modifier.fillMaxWidth()) {
+            itens.forEachIndexed { indice, item ->
+                if (indice > 0) HorizontalDivider()
+                LinhaLancamento(item, mostrarCultura = false) { aoAbrir(item.tipo, item.id) }
+            }
+        }
     }
 }

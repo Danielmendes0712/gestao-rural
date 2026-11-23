@@ -5,6 +5,7 @@ import br.edu.ifba.gestaorural.domain.model.Produtividade
 import br.edu.ifba.gestaorural.domain.model.RegistroColheita
 import br.edu.ifba.gestaorural.domain.model.RegistroGasto
 import br.edu.ifba.gestaorural.domain.model.RegistroVenda
+import br.edu.ifba.gestaorural.domain.model.ResumoFinanceiro
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -106,6 +107,22 @@ object Indicadores {
         return BigDecimal.valueOf(receitaCentavos)
             .divide(quantidadeNaUnidadePadrao, 0, RoundingMode.HALF_UP)
             .longValueExact()
+    }
+
+    /** Resumo da propriedade no período: recebido, total gasto (diretos + gerais) e resultado (regra 10). */
+    fun resumoDoPeriodo(
+        vendas: List<RegistroVenda>,
+        gastos: List<RegistroGasto>,
+        periodo: Periodo,
+    ): ResumoFinanceiro {
+        val recebido = receitaTotal(vendas, periodo)
+        val diretos = gastosDiretosTotais(gastos, periodo)
+        val gerais = gastosGerais(gastos, periodo)
+        return ResumoFinanceiro(
+            recebidoCentavos = recebido,
+            gastoCentavos = diretos + gerais,
+            resultadoCentavos = resultadoPropriedade(recebido, diretos, gerais),
+        )
     }
 
     const val DIAS_AVISO_MANUTENCAO = 7L

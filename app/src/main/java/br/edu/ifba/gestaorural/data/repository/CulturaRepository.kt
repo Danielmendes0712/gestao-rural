@@ -15,6 +15,7 @@ import br.edu.ifba.gestaorural.domain.model.RegistroColheita
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 
@@ -84,6 +85,10 @@ class CulturaRepository(private val banco: AppDatabase) {
         }
 
     suspend fun buscar(id: Long): Cultura? = culturaDao.buscarPorId(id)
+
+    /** Todas as culturas (ativas primeiro), para formulários. */
+    suspend fun listarDaPropriedade(propriedadeId: Long): List<Cultura> =
+        culturaDao.observarTodas(propriedadeId).first()
 
     suspend fun possuiColheitaOuVenda(id: Long): Boolean = culturaDao.possuiColheitaOuVenda(id)
 

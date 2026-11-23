@@ -1,5 +1,6 @@
 package br.edu.ifba.gestaorural.ui.componentes
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -7,6 +8,8 @@ import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
 import br.edu.ifba.gestaorural.domain.calculo.ConversaoArea
 import br.edu.ifba.gestaorural.domain.calculo.RegrasCadastro
+import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
+import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 import br.edu.ifba.gestaorural.domain.model.TipoMedida
 import br.edu.ifba.gestaorural.domain.model.UnidadeArea
 import br.edu.ifba.gestaorural.util.FormatacaoQuantidade
@@ -74,3 +77,41 @@ fun textoEquivalencia(unidade: UnidadeMedida): String {
 /** Ex.: "200 maço". */
 fun textoQuantidade(valor: Double, unidade: UnidadeMedida?): String =
     listOfNotNull(FormatacaoQuantidade.formatar(valor), unidade?.nome).joinToString(" ")
+
+@StringRes
+fun TipoLancamento.rotulo(): Int = when (this) {
+    TipoLancamento.COLHEITA -> R.string.tipo_colheita
+    TipoLancamento.VENDA -> R.string.tipo_venda
+    TipoLancamento.GASTO -> R.string.tipo_gasto
+}
+
+@DrawableRes
+fun TipoLancamento.icone(): Int = when (this) {
+    TipoLancamento.COLHEITA -> R.drawable.ic_colheita
+    TipoLancamento.VENDA -> R.drawable.ic_venda
+    TipoLancamento.GASTO -> R.drawable.ic_gasto
+}
+
+@StringRes
+fun CategoriaGasto.rotulo(): Int = when (this) {
+    CategoriaGasto.INSUMOS -> R.string.categoria_insumos
+    CategoriaGasto.AGUA -> R.string.categoria_agua
+    CategoriaGasto.ENERGIA -> R.string.categoria_energia
+    CategoriaGasto.MAO_DE_OBRA -> R.string.categoria_mao_de_obra
+    CategoriaGasto.FERRAMENTAS -> R.string.categoria_ferramentas
+    CategoriaGasto.MANUTENCAO -> R.string.categoria_manutencao
+    CategoriaGasto.COMBUSTIVEL -> R.string.categoria_combustivel
+    CategoriaGasto.OUTROS -> R.string.categoria_outros
+}
+
+@DrawableRes
+fun CategoriaGasto.icone(): Int = when (this) {
+    CategoriaGasto.INSUMOS -> R.drawable.ic_culturas
+    CategoriaGasto.AGUA -> R.drawable.ic_agua
+    CategoriaGasto.ENERGIA -> R.drawable.ic_energia
+    CategoriaGasto.MAO_DE_OBRA -> R.drawable.ic_mao_de_obra
+    CategoriaGasto.FERRAMENTAS -> R.drawable.ic_equipamentos
+    CategoriaGasto.MANUTENCAO -> R.drawable.ic_configuracoes
+    CategoriaGasto.COMBUSTIVEL -> R.drawable.ic_combustivel
+    CategoriaGasto.OUTROS -> R.drawable.ic_outros
+}

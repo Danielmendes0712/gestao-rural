@@ -39,6 +39,7 @@ fun CampoTexto(
     erro: String? = null,
     dica: String? = null,
     sufixo: String? = null,
+    prefixo: String? = null,
     teclado: KeyboardType = KeyboardType.Text,
     habilitado: Boolean = true,
 ) {
@@ -53,6 +54,7 @@ fun CampoTexto(
         isError = erro != null,
         supportingText = apoio?.let { { Text(it) } },
         suffix = sufixo?.let { { Text(it) } },
+        prefix = prefixo?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(
             keyboardType = teclado,
             capitalization = if (teclado == KeyboardType.Text) {

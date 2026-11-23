@@ -33,4 +33,11 @@ class FormatacaoMoedaTest {
         assertEquals("R$ 1.234.567,89", FormatacaoMoeda.formatarCentavos(123456789))
         assertEquals("-R$ 90,00", FormatacaoMoeda.formatarCentavos(-9000))
     }
+
+    @Test
+    fun formataParaCampoSemSimboloEReleComoOMesmoValor() {
+        assertEquals("300,00", FormatacaoMoeda.formatarParaCampo(30000))
+        assertEquals("1.250,50", FormatacaoMoeda.formatarParaCampo(125050))
+        assertEquals(125050L, FormatacaoMoeda.lerCentavos(FormatacaoMoeda.formatarParaCampo(125050)))
+    }
 }

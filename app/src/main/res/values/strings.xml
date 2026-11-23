@@ -152,4 +152,80 @@
         <item quantity="one">%1$d unidade própria desta cultura será excluída, porque não serve para o novo tipo de medida.</item>
         <item quantity="other">%1$d unidades próprias desta cultura serão excluídas, porque não servem para o novo tipo de medida.</item>
     </plurals>
+
+    <!-- Início -->
+    <string name="inicio_mes_anterior">Mês anterior</string>
+    <string name="inicio_mes_seguinte">Próximo mês</string>
+    <string name="inicio_recebido">Recebido</string>
+    <string name="inicio_gasto">Gasto</string>
+    <string name="inicio_resultado">Resultado</string>
+    <string name="inicio_lancamentos_mes">Lançamentos do mês</string>
+    <string name="inicio_sem_lancamentos">Nenhum lançamento neste mês.</string>
+    <string name="registrar_colheita">Registrar colheita</string>
+    <string name="registrar_venda">Registrar venda</string>
+    <string name="registrar_gasto">Registrar gasto</string>
+
+    <!-- Tipos de lançamento -->
+    <string name="tipo_colheita">Colheita</string>
+    <string name="tipo_venda">Venda</string>
+    <string name="tipo_gasto">Gasto</string>
+    <string name="editar_colheita">Editar colheita</string>
+    <string name="editar_venda">Editar venda</string>
+    <string name="editar_gasto">Editar gasto</string>
+
+    <!-- Categorias de gasto -->
+    <string name="categoria_insumos">Insumos</string>
+    <string name="categoria_agua">Água</string>
+    <string name="categoria_energia">Energia</string>
+    <string name="categoria_mao_de_obra">Mão de obra</string>
+    <string name="categoria_ferramentas">Ferramentas</string>
+    <string name="categoria_manutencao">Manutenção</string>
+    <string name="categoria_combustivel">Combustível</string>
+    <string name="categoria_outros">Outros</string>
+
+    <!-- Formulário de lançamento -->
+    <string name="lancamento_data">Data</string>
+    <string name="lancamento_escolher_data">Escolher data</string>
+    <string name="lancamento_cultura">Cultura</string>
+    <string name="lancamento_unidade">Unidade</string>
+    <string name="lancamento_quantidade">Quantidade</string>
+    <string name="lancamento_valor_total">Valor total recebido</string>
+    <string name="lancamento_valor_gasto">Valor gasto</string>
+    <string name="lancamento_prefixo_real">R$</string>
+    <string name="lancamento_categoria">Categoria</string>
+    <string name="lancamento_cultura_gasto">Para qual cultura?</string>
+    <string name="lancamento_gasto_geral">Gasto geral (da propriedade)</string>
+    <string name="lancamento_equipamento">Equipamento</string>
+    <string name="lancamento_sem_equipamento">Nenhum</string>
+    <string name="lancamento_descricao">Descrição</string>
+    <string name="lancamento_descricao_dica">Opcional. Ex.: conta de luz da bomba</string>
+    <string name="lancamento_sem_culturas">Cadastre uma cultura antes de registrar colheitas e vendas.</string>
+    <string name="lancamento_excluir">Excluir lançamento</string>
+    <string name="lancamento_excluir_titulo">Excluir lançamento?</string>
+    <string name="lancamento_excluir_texto">Este lançamento será apagado e os relatórios serão recalculados.</string>
+    <string name="lancamento_gasto_geral_curto">Gasto geral</string>
+    <string name="lancamento_valor_receita">+ %1$s</string>
+    <string name="lancamento_valor_despesa">− %1$s</string>
+    <string name="lancamento_titulo_com_cultura">%1$s · %2$s</string>
+
+    <!-- Erros de lançamento -->
+    <string name="erro_escolha_cultura">Escolha a cultura</string>
+    <string name="erro_informe_quantidade">Informe a quantidade</string>
+    <string name="erro_informe_valor">Informe o valor</string>
+    <string name="erro_escolha_categoria">Escolha a categoria</string>
+
+    <!-- Mensagens de lançamento -->
+    <string name="msg_colheita_registrada">Colheita registrada</string>
+    <string name="msg_venda_registrada">Venda registrada</string>
+    <string name="msg_gasto_registrado">Gasto registrado</string>
+    <string name="msg_lancamento_atualizado">Lançamento atualizado</string>
+    <string name="msg_lancamento_excluido">Lançamento excluído</string>
+
+    <!-- Histórico da cultura -->
+    <string name="cultura_ultimas_colheitas">Últimas colheitas</string>
+    <string name="cultura_ultimas_vendas">Últimas vendas</string>
+    <string name="cultura_ultimos_gastos">Últimos gastos</string>
+    <string name="cultura_sem_colheitas">Nenhuma colheita registrada.</string>
+    <string name="cultura_sem_vendas">Nenhuma venda registrada.</string>
+    <string name="cultura_sem_gastos">Nenhum gasto registrado.</string>
 </resources>

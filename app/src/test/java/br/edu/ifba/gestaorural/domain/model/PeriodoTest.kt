@@ -32,4 +32,12 @@ class PeriodoTest {
             Periodo(LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 1))
         }
     }
+
+    @Test
+    fun navegacaoMesAMesComViradaDeAno() {
+        val dezembro = Periodo.mesDe(LocalDate.of(2026, 12, 10))
+        assertEquals(Periodo.mesDe(LocalDate.of(2027, 1, 1)), dezembro.mesSeguinte())
+        assertEquals(Periodo.mesDe(LocalDate.of(2026, 11, 1)), dezembro.mesAnterior())
+        assertEquals(LocalDate.of(2026, 11, 30), dezembro.mesAnterior().fim)
+    }
 }

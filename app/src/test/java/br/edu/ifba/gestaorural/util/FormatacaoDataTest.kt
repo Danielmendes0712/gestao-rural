@@ -18,4 +18,10 @@ class FormatacaoDataTest {
         assertNull(FormatacaoData.ler("31/02/2026"))
         assertNull(FormatacaoData.ler("2026-11-23"))
     }
+
+    @Test
+    fun formataMesPorExtenso() {
+        assertEquals("Novembro de 2026", FormatacaoData.formatarMes(LocalDate.of(2026, 11, 23)))
+        assertEquals("Março de 2027", FormatacaoData.formatarMes(LocalDate.of(2027, 3, 1)))
+    }
 }

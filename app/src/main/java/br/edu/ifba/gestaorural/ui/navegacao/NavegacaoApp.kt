@@ -36,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import br.edu.ifba.gestaorural.GestaoRuralApp
 import br.edu.ifba.gestaorural.R
+import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.configuracoes.TelaConfiguracoes
@@ -46,6 +47,7 @@ import br.edu.ifba.gestaorural.ui.culturas.TelaCulturaFormulario
 import br.edu.ifba.gestaorural.ui.culturas.TelaCulturas
 import br.edu.ifba.gestaorural.ui.equipamentos.TelaEquipamentos
 import br.edu.ifba.gestaorural.ui.inicio.TelaInicio
+import br.edu.ifba.gestaorural.ui.lancamento.TelaLancamento
 import br.edu.ifba.gestaorural.ui.relatorios.TelaRelatorios
 import kotlinx.coroutines.launch
 
@@ -146,7 +148,24 @@ private fun EstruturaApp(
                         }
                     })
                 }
-                composable(Rotas.INICIO) { TelaInicio() }
+                composable(Rotas.INICIO) {
+                    TelaInicio(
+                        aoRegistrar = { navController.navigate(Rotas.lancamento(it)) },
+                        aoAbrirLancamento = { tipo, id -> navController.navigate(Rotas.lancamento(tipo, id)) },
+                    )
+                }
+                composable(
+                    Rotas.LANCAMENTO,
+                    arguments = listOf(
+                        navArgument(Rotas.ARG_TIPO) { type = NavType.StringType },
+                        navArgument(Rotas.ARG_ID) {
+                            type = NavType.LongType
+                            defaultValue = 0L
+                        },
+                    ),
+                ) {
+                    TelaLancamento(aoConcluir = { navController.navigateUp() })
+                }
                 composable(Rotas.CULTURAS) {
                     TelaCulturas(
                         aoAbrirCultura = { navController.navigate(Rotas.culturaDetalhe(it)) },
@@ -159,6 +178,7 @@ private fun EstruturaApp(
                 ) {
                     TelaCulturaDetalhe(
                         aoEditar = { navController.navigate(Rotas.culturaFormulario(it)) },
+                        aoAbrirLancamento = { tipo, id -> navController.navigate(Rotas.lancamento(tipo, id)) },
                         aoVoltar = { navController.navigateUp() },
                     )
                 }
@@ -192,6 +212,7 @@ private fun tituloDaTela(entrada: NavBackStackEntry?, aba: ItemBarraInferior?): 
         Rotas.CONFIGURACOES -> R.string.menu_configuracoes
         Rotas.PROPRIEDADE_FORMULARIO -> R.string.titulo_propriedade
         Rotas.CULTURA_DETALHE -> R.string.titulo_cultura
+        Rotas.LANCAMENTO -> tituloLancamento(entrada)
         Rotas.CULTURA_FORMULARIO ->
             if ((entrada.arguments?.getLong(Rotas.ARG_ID) ?: 0L) == 0L) R.string.cultura_nova else R.string.titulo_editar_cultura
         else -> R.string.app_name
@@ -208,5 +229,16 @@ private fun navegarParaAba(navController: NavHostController, rota: String) {
         popUpTo(Rotas.INICIO) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/** "Registrar colheita", "Editar venda" etc., conforme o tipo e se há id. */
+private fun tituloLancamento(entrada: NavBackStackEntry): Int {
+    val tipo = entrada.arguments?.getString(Rotas.ARG_TIPO)?.let(TipoLancamento::valueOf) ?: TipoLancamento.COLHEITA
+    val edicao = (entrada.arguments?.getLong(Rotas.ARG_ID) ?: 0L) != 0L
+    return when (tipo) {
+        TipoLancamento.COLHEITA -> if (edicao) R.string.editar_colheita else R.string.registrar_colheita
+        TipoLancamento.VENDA -> if (edicao) R.string.editar_venda else R.string.registrar_venda
+        TipoLancamento.GASTO -> if (edicao) R.string.editar_gasto else R.string.registrar_gasto
     }
 }
