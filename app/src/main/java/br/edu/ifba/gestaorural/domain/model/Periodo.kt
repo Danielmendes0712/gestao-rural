@@ -10,4 +10,10 @@ data class Periodo(val inicio: LocalDate, val fim: LocalDate) {
     }
 
     fun contem(data: LocalDate): Boolean = !data.isBefore(inicio) && !data.isAfter(fim)
+
+    companion object {
+        /** Do primeiro ao último dia do mês da [data]. */
+        fun mesDe(data: LocalDate): Periodo =
+            Periodo(data.withDayOfMonth(1), data.withDayOfMonth(data.lengthOfMonth()))
+    }
 }

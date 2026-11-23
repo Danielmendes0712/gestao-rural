@@ -4,104 +4,208 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import br.edu.ifba.gestaorural.GestaoRuralApp
 import br.edu.ifba.gestaorural.R
+import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
+import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.configuracoes.TelaConfiguracoes
+import br.edu.ifba.gestaorural.ui.configuracoes.TelaPrimeiroAcesso
+import br.edu.ifba.gestaorural.ui.configuracoes.TelaPropriedadeFormulario
+import br.edu.ifba.gestaorural.ui.culturas.TelaCulturaDetalhe
+import br.edu.ifba.gestaorural.ui.culturas.TelaCulturaFormulario
 import br.edu.ifba.gestaorural.ui.culturas.TelaCulturas
 import br.edu.ifba.gestaorural.ui.equipamentos.TelaEquipamentos
 import br.edu.ifba.gestaorural.ui.inicio.TelaInicio
 import br.edu.ifba.gestaorural.ui.relatorios.TelaRelatorios
+import kotlinx.coroutines.launch
 
 /**
- * Estrutura principal: barra superior (com acesso a Configurações),
- * barra de navegação inferior e o grafo de navegação.
+ * Ponto de entrada da interface. Decide uma única vez a tela inicial:
+ * primeiro acesso (sem propriedade cadastrada) ou Início.
  */
+@Composable
+fun NavegacaoApp() {
+    val container = (LocalContext.current.applicationContext as GestaoRuralApp).container
+    var destinoInicial by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (destinoInicial == null) {
+            val existe = container.propriedadeRepository.buscarPrincipal() != null
+            destinoInicial = if (existe) Rotas.INICIO else Rotas.PRIMEIRO_ACESSO
+        }
+    }
+    val inicial = destinoInicial
+    if (inicial == null) TelaCarregando() else EstruturaApp(inicial)
+}
+
+/** Barra superior, barra inferior, mensagens curtas e o grafo de navegação. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NavegacaoApp(navController: NavHostController = rememberNavController()) {
+private fun EstruturaApp(
+    destinoInicial: String,
+    navController: NavHostController = rememberNavController(),
+) {
     val entradaAtual by navController.currentBackStackEntryAsState()
     val rotaAtual = entradaAtual?.destination?.route
     val itemAtual = ItemBarraInferior.entries.firstOrNull { it.rota == rotaAtual }
-    val emConfiguracoes = rotaAtual == Rotas.CONFIGURACOES
+    val ehAba = itemAtual != null
+    val mostrarVoltar = !ehAba && rotaAtual != null && rotaAtual != Rotas.PRIMEIRO_ACESSO
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    val titulo = itemAtual?.titulo
-                        ?: if (emConfiguracoes) R.string.menu_configuracoes else R.string.app_name
-                    Text(stringResource(titulo))
-                },
-                navigationIcon = {
-                    if (emConfiguracoes) {
-                        IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_voltar),
-                                contentDescription = stringResource(R.string.acao_voltar),
+    val snackbar = remember { SnackbarHostState() }
+    val escopo = rememberCoroutineScope()
+    val mostrarMensagem: (String) -> Unit = remember {
+        { texto -> escopo.launch { snackbar.showSnackbar(texto) } }
+    }
+
+    CompositionLocalProvider(LocalMostrarMensagem provides mostrarMensagem) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text(stringResource(tituloDaTela(entradaAtual, itemAtual))) },
+                    navigationIcon = {
+                        if (mostrarVoltar) {
+                            IconButton(onClick = { navController.navigateUp() }) {
+                                Icon(painterResource(R.drawable.ic_voltar), stringResource(R.string.acao_voltar))
+                            }
+                        }
+                    },
+                    actions = {
+                        if (ehAba) {
+                            IconButton(onClick = { navController.navigate(Rotas.CONFIGURACOES) }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_configuracoes),
+                                    stringResource(R.string.menu_configuracoes),
+                                )
+                            }
+                        }
+                    },
+                )
+            },
+            bottomBar = {
+                if (ehAba) {
+                    NavigationBar {
+                        ItemBarraInferior.entries.forEach { item ->
+                            NavigationBarItem(
+                                selected = item == itemAtual,
+                                onClick = { navegarParaAba(navController, item.rota) },
+                                icon = { Icon(painterResource(item.icone), contentDescription = null) },
+                                label = {
+                                    // Uma linha só: "Equipamentos" quebrava com a fonte maior.
+                                    Text(
+                                        stringResource(item.titulo),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                },
                             )
                         }
-                    }
-                },
-                actions = {
-                    if (!emConfiguracoes) {
-                        IconButton(onClick = { navController.navigate(Rotas.CONFIGURACOES) }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_configuracoes),
-                                contentDescription = stringResource(R.string.menu_configuracoes),
-                            )
-                        }
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            if (!emConfiguracoes) {
-                NavigationBar {
-                    ItemBarraInferior.entries.forEach { item ->
-                        NavigationBarItem(
-                            selected = item == itemAtual,
-                            onClick = { navegarParaAba(navController, item.rota) },
-                            icon = { Icon(painterResource(item.icone), contentDescription = null) },
-                            label = { Text(stringResource(item.titulo)) },
-                        )
                     }
                 }
+            },
+        ) { espacamento ->
+            NavHost(
+                navController = navController,
+                startDestination = destinoInicial,
+                modifier = Modifier.padding(espacamento),
+            ) {
+                composable(Rotas.PRIMEIRO_ACESSO) {
+                    TelaPrimeiroAcesso(aoConcluir = {
+                        navController.navigate(Rotas.INICIO) {
+                            popUpTo(Rotas.PRIMEIRO_ACESSO) { inclusive = true }
+                        }
+                    })
+                }
+                composable(Rotas.INICIO) { TelaInicio() }
+                composable(Rotas.CULTURAS) {
+                    TelaCulturas(
+                        aoAbrirCultura = { navController.navigate(Rotas.culturaDetalhe(it)) },
+                        aoNovaCultura = { navController.navigate(Rotas.culturaFormulario()) },
+                    )
+                }
+                composable(
+                    Rotas.CULTURA_DETALHE,
+                    arguments = listOf(navArgument(Rotas.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    TelaCulturaDetalhe(
+                        aoEditar = { navController.navigate(Rotas.culturaFormulario(it)) },
+                        aoVoltar = { navController.navigateUp() },
+                    )
+                }
+                composable(
+                    Rotas.CULTURA_FORMULARIO,
+                    arguments = listOf(navArgument(Rotas.ARG_ID) {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    }),
+                ) {
+                    TelaCulturaFormulario(aoConcluir = { navController.navigateUp() })
+                }
+                composable(Rotas.EQUIPAMENTOS) { TelaEquipamentos() }
+                composable(Rotas.RELATORIOS) { TelaRelatorios() }
+                composable(Rotas.CONFIGURACOES) {
+                    TelaConfiguracoes(aoEditarPropriedade = { navController.navigate(Rotas.PROPRIEDADE_FORMULARIO) })
+                }
+                composable(Rotas.PROPRIEDADE_FORMULARIO) {
+                    TelaPropriedadeFormulario(aoConcluir = { navController.navigateUp() })
+                }
             }
-        },
-    ) { espacamento ->
-        NavHost(
-            navController = navController,
-            startDestination = Rotas.INICIO,
-            modifier = Modifier.padding(espacamento),
-        ) {
-            composable(Rotas.INICIO) { TelaInicio() }
-            composable(Rotas.CULTURAS) { TelaCulturas() }
-            composable(Rotas.EQUIPAMENTOS) { TelaEquipamentos() }
-            composable(Rotas.RELATORIOS) { TelaRelatorios() }
-            composable(Rotas.CONFIGURACOES) { TelaConfiguracoes() }
         }
     }
 }
 
-/** Troca de aba sem empilhar telas repetidas, preservando o estado de cada aba. */
+/** Título da barra superior para a tela atual. */
+private fun tituloDaTela(entrada: NavBackStackEntry?, aba: ItemBarraInferior?): Int {
+    aba?.let { return it.titulo }
+    return when (entrada?.destination?.route) {
+        Rotas.PRIMEIRO_ACESSO -> R.string.app_name
+        Rotas.CONFIGURACOES -> R.string.menu_configuracoes
+        Rotas.PROPRIEDADE_FORMULARIO -> R.string.titulo_propriedade
+        Rotas.CULTURA_DETALHE -> R.string.titulo_cultura
+        Rotas.CULTURA_FORMULARIO ->
+            if ((entrada.arguments?.getLong(Rotas.ARG_ID) ?: 0L) == 0L) R.string.cultura_nova else R.string.titulo_editar_cultura
+        else -> R.string.app_name
+    }
+}
+
+/**
+ * Troca de aba sem empilhar telas repetidas, preservando o estado de cada aba.
+ * Volta até o Início (e não até o destino inicial do grafo), porque depois do
+ * primeiro acesso essa tela é removida da pilha.
+ */
 private fun navegarParaAba(navController: NavHostController, rota: String) {
     navController.navigate(rota) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        popUpTo(Rotas.INICIO) { saveState = true }
         launchSingleTop = true
         restoreState = true
     }

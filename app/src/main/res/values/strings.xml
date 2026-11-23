@@ -2,14 +2,154 @@
 <resources>
     <string name="app_name">Gestão Rural</string>
 
-    <!-- Navegação -->
+    <!-- Navegação e títulos -->
     <string name="menu_inicio">Início</string>
     <string name="menu_culturas">Culturas</string>
     <string name="menu_equipamentos">Equipamentos</string>
     <string name="menu_relatorios">Relatórios</string>
     <string name="menu_configuracoes">Configurações</string>
-    <string name="acao_voltar">Voltar</string>
+    <string name="titulo_propriedade">Dados da propriedade</string>
+    <string name="titulo_cultura">Cultura</string>
+    <string name="titulo_editar_cultura">Editar cultura</string>
 
-    <!-- Provisório -->
+    <!-- Ações -->
+    <string name="acao_voltar">Voltar</string>
+    <string name="acao_salvar">Salvar</string>
+    <string name="acao_cancelar">Cancelar</string>
+    <string name="acao_editar">Editar</string>
+    <string name="acao_excluir">Excluir</string>
+
+    <!-- Geral -->
     <string name="tela_em_construcao">Esta tela está em construção.</string>
+    <string name="campo_opcional">Opcional</string>
+    <string name="nao_informado">Não informado</string>
+    <string name="sufixo_kg">kg</string>
+    <string name="sufixo_unidades">unidades</string>
+
+    <!-- Erros de formulário -->
+    <string name="erro_informe_nome">Informe o nome</string>
+    <string name="erro_numero_maior_zero">Informe um número maior que zero</string>
+    <string name="erro_escolha_unidade_area">Escolha a unidade de área</string>
+    <string name="erro_escolha_tipo">Escolha como a produção é medida</string>
+    <string name="erro_escolha_unidade">Escolha a unidade</string>
+    <string name="erro_unidade_incompativel">Esta unidade não combina com o tipo de medida da cultura</string>
+
+    <!-- Mensagens curtas -->
+    <string name="msg_propriedade_salva">Dados da propriedade salvos</string>
+    <string name="msg_area_salva">Área salva</string>
+    <string name="msg_area_excluida">Área excluída</string>
+    <string name="msg_unidade_salva">Unidade salva</string>
+    <string name="msg_unidade_excluida">Unidade excluída</string>
+    <string name="msg_unidade_em_uso_alterar">Esta unidade já está em uso. Só o nome pode ser alterado.</string>
+    <string name="msg_unidade_em_uso_excluir">Esta unidade está em uso e não pode ser excluída</string>
+    <string name="msg_cultura_salva">Cultura salva</string>
+    <string name="msg_cultura_excluida">Cultura excluída</string>
+    <string name="msg_cultura_inativada">Cultura inativada</string>
+    <string name="msg_cultura_reativada">Cultura reativada</string>
+    <string name="msg_erro_salvar">Não foi possível salvar. Tente de novo.</string>
+
+    <!-- Tipos de medida -->
+    <string name="tipo_massa">Por peso</string>
+    <string name="tipo_massa_exemplos">kg, arroba, saca</string>
+    <string name="tipo_unidade">Por quantidade</string>
+    <string name="tipo_unidade_exemplos">unidade, dúzia, maço</string>
+
+    <!-- Unidades de área -->
+    <string name="area_unidade_m2">m²</string>
+    <string name="area_unidade_hectare">Hectare</string>
+    <string name="area_unidade_tarefa">Tarefa</string>
+    <string name="area_sufixo_m2">m²</string>
+    <string name="area_sufixo_hectare">hectares</string>
+    <string name="area_sufixo_tarefa">tarefas</string>
+    <string name="area_valor_m2">%1$s m²</string>
+    <string name="area_valor_hectare_um">%1$s hectare</string>
+    <string name="area_valor_hectare">%1$s hectares</string>
+    <string name="area_valor_tarefa_um">%1$s tarefa</string>
+    <string name="area_valor_tarefa">%1$s tarefas</string>
+
+    <!-- Primeiro acesso e propriedade -->
+    <string name="primeiro_acesso_titulo">Bem-vindo!</string>
+    <string name="primeiro_acesso_texto">Para começar, informe os dados da sua propriedade. Você pode mudar depois em Configurações.</string>
+    <string name="primeiro_acesso_botao">Começar</string>
+    <string name="propriedade_nome">Nome da propriedade</string>
+    <string name="propriedade_nome_dica">Ex.: Sítio Boa Vista</string>
+    <string name="propriedade_unidade_area">Unidade de área</string>
+    <string name="propriedade_unidade_area_dica">Como você costuma medir o tamanho da terra?</string>
+    <string name="propriedade_area_total">Tamanho total da propriedade</string>
+
+    <!-- Configurações -->
+    <string name="config_secao_propriedade">Propriedade</string>
+    <string name="config_secao_areas">Áreas</string>
+    <string name="config_areas_explicacao">Partes da propriedade onde você planta, como horta ou roça. Informar o tamanho permite ver a produtividade.</string>
+    <string name="config_areas_vazio">Nenhuma área cadastrada.</string>
+    <string name="config_secao_unidades">Unidades de medida</string>
+    <string name="config_unidades_explicacao">Unidades que todas as culturas podem usar.</string>
+
+    <!-- Áreas -->
+    <string name="area_nova">Nova área</string>
+    <string name="area_editar">Editar área</string>
+    <string name="area_adicionar">Adicionar área</string>
+    <string name="area_nome">Nome da área</string>
+    <string name="area_nome_dica">Ex.: Horta, Roça de mandioca</string>
+    <string name="area_tamanho">Tamanho</string>
+    <string name="area_tamanho_dica">Opcional</string>
+    <string name="area_sem_tamanho">Tamanho não informado</string>
+    <string name="area_excluir">Excluir área</string>
+    <string name="area_excluir_titulo">Excluir área?</string>
+    <string name="area_excluir_texto">A área \"%1$s\" será excluída. As culturas dela ficarão sem área.</string>
+
+    <!-- Unidades -->
+    <string name="unidade_nova">Nova unidade</string>
+    <string name="unidade_editar">Editar unidade</string>
+    <string name="unidade_adicionar">Adicionar unidade</string>
+    <string name="unidade_nome">Nome da unidade</string>
+    <string name="unidade_nome_dica">Ex.: cacho, caixa, saca de cacau</string>
+    <string name="unidade_generica">unidade</string>
+    <string name="unidade_mede">Esta unidade mede:</string>
+    <string name="unidade_pergunta_kg">Quantos kg pesa 1 %1$s?</string>
+    <string name="unidade_pergunta_unidades">Quantas unidades tem 1 %1$s?</string>
+    <string name="unidade_equivale_kg">1 %1$s = %2$s kg</string>
+    <string name="unidade_equivale_uma_unidade">1 %1$s = %2$s unidade</string>
+    <string name="unidade_equivale_unidades">1 %1$s = %2$s unidades</string>
+    <string name="unidade_bloqueada">Esta unidade já foi usada em colheitas ou vendas. Só o nome pode ser alterado.</string>
+    <string name="unidade_excluir">Excluir unidade</string>
+    <string name="unidade_excluir_titulo">Excluir unidade?</string>
+    <string name="unidade_excluir_texto">A unidade \"%1$s\" será excluída.</string>
+
+    <!-- Culturas -->
+    <string name="culturas_mostrar_inativas">Mostrar inativas</string>
+    <string name="culturas_vazio">Nenhuma cultura cadastrada. Toque em \"Nova cultura\" para começar.</string>
+    <string name="cultura_nova">Nova cultura</string>
+    <string name="cultura_producao_mes">Este mês: %1$s</string>
+    <string name="cultura_producao_mes_rotulo">Produção este mês</string>
+    <string name="cultura_na_area">Área: %1$s</string>
+    <string name="cultura_inativa">Inativa</string>
+    <string name="cultura_inativa_explicacao">Cultura inativa: não aparece nos lançamentos.</string>
+    <string name="cultura_nome">Nome da cultura</string>
+    <string name="cultura_nome_dica">Ex.: Alface, Mandioca, Cacau</string>
+    <string name="cultura_tipo">Tipo de medida</string>
+    <string name="cultura_tipo_pergunta">Como você mede a produção?</string>
+    <string name="cultura_tipo_bloqueado">O tipo de medida não pode mudar porque esta cultura já tem colheitas ou vendas.</string>
+    <string name="cultura_unidade_padrao">Unidade padrão</string>
+    <string name="cultura_unidade_padrao_dica">Usada nos relatórios e já sugerida nos lançamentos</string>
+    <string name="cultura_area">Área</string>
+    <string name="cultura_sem_area">Sem área</string>
+    <string name="cultura_area_dica">Opcional</string>
+    <string name="cultura_area_dica_vazia">Cadastre áreas em Configurações</string>
+    <string name="cultura_inativar">Inativar</string>
+    <string name="cultura_reativar">Reativar</string>
+    <string name="cultura_excluir">Excluir cultura</string>
+    <string name="cultura_excluir_titulo">Excluir cultura?</string>
+    <string name="cultura_excluir_texto">A cultura \"%1$s\" e as unidades próprias dela serão excluídas.</string>
+    <string name="cultura_nao_pode_excluir_titulo">Não é possível excluir</string>
+    <string name="cultura_nao_pode_excluir_texto">Esta cultura tem colheitas, vendas ou gastos registrados. Você pode inativá-la: ela some dos lançamentos, mas o histórico continua guardado.</string>
+    <string name="cultura_unidades_proprias">Unidades próprias</string>
+    <string name="cultura_unidades_proprias_explicacao">Unidades usadas só nesta cultura, como cacho ou caixa.</string>
+    <string name="cultura_unidades_proprias_vazio">Nenhuma unidade própria.</string>
+    <string name="cultura_trocar_tipo_titulo">Trocar o tipo de medida?</string>
+    <string name="cultura_trocar_tipo_confirmar">Trocar e excluir</string>
+    <plurals name="cultura_trocar_tipo_texto">
+        <item quantity="one">%1$d unidade própria desta cultura será excluída, porque não serve para o novo tipo de medida.</item>
+        <item quantity="other">%1$d unidades próprias desta cultura serão excluídas, porque não servem para o novo tipo de medida.</item>
+    </plurals>
 </resources>

@@ -20,6 +20,15 @@ private val EsquemaClaro = lightColorScheme(
     onBackground = TextoClaro,
     surface = SuperficieClara,
     onSurface = TextoClaro,
+    surfaceVariant = Color(0xFFDEE5D8),
+    onSurfaceVariant = Color(0xFF424940),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF1F5EC),
+    surfaceContainer = Color(0xFFEBEFE6),
+    surfaceContainerHigh = Color(0xFFE6E9E0),
+    surfaceContainerHighest = Color(0xFFE0E4DB),
+    outline = Color(0xFF72796F),
+    outlineVariant = Color(0xFFC2C9BD),
     error = ResultadoNegativo,
 )
 
@@ -36,6 +45,15 @@ private val EsquemaEscuro = darkColorScheme(
     onBackground = TextoEscuro,
     surface = SuperficieEscura,
     onSurface = TextoEscuro,
+    surfaceVariant = Color(0xFF424940),
+    onSurfaceVariant = Color(0xFFC2C9BD),
+    surfaceContainerLowest = Color(0xFF0C0F0B),
+    surfaceContainerLow = Color(0xFF191D18),
+    surfaceContainer = Color(0xFF1D211C),
+    surfaceContainerHigh = Color(0xFF272B26),
+    surfaceContainerHighest = Color(0xFF323631),
+    outline = Color(0xFF8C9388),
+    outlineVariant = Color(0xFF424940),
     error = Color(0xFFFFB4AB),
 )
 

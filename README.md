@@ -108,7 +108,7 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 |---|---|---|
 | 1 | Criação do projeto, dependências, tema, navegação vazia, README | Concluída |
 | 2 | Camada de dados e `domain/calculo` com testes | Concluída (30 unitários e 15 instrumentados passando) |
-| 3 | Primeiro acesso, configurações, áreas, culturas e unidades | Pendente |
+| 3 | Primeiro acesso, configurações, áreas, culturas e unidades | Concluída (40 unitários e 30 instrumentados passando) |
 | 4 | Início e lançamentos | Pendente |
 | 5 | Equipamentos e aviso de manutenção | Pendente |
 | 6 | Relatórios e testes finais | Pendente |

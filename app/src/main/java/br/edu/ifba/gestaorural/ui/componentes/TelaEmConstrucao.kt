@@ -24,11 +24,7 @@ fun TelaEmConstrucao(titulo: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = titulo,
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
+        Text(titulo, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
         Text(
             text = stringResource(R.string.tela_em_construcao),
             style = MaterialTheme.typography.bodyLarge,

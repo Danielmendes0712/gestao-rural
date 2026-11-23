@@ -49,4 +49,30 @@ interface UnidadeMedidaDao {
             "ORDER BY u.culturaId IS NOT NULL, u.fatorParaBase"
     )
     fun observarCompativeis(culturaId: Long): Flow<List<UnidadeMedida>>
+
+    @Query("SELECT * FROM unidade_medida")
+    fun observarTodas(): Flow<List<UnidadeMedida>>
+
+    /** Gerais do [tipo] e próprias da cultura [culturaId] do mesmo tipo (gerais primeiro). */
+    @Query(
+        "SELECT * FROM unidade_medida WHERE tipoMedida = :tipo " +
+            "AND (culturaId IS NULL OR culturaId = :culturaId) " +
+            "ORDER BY culturaId IS NOT NULL, fatorParaBase"
+    )
+    suspend fun listarCompativeis(tipo: TipoMedida, culturaId: Long): List<UnidadeMedida>
+
+    @Query("SELECT COUNT(*) FROM unidade_medida WHERE culturaId = :culturaId")
+    suspend fun contarDaCultura(culturaId: Long): Int
+
+    @Query("DELETE FROM unidade_medida WHERE culturaId = :culturaId")
+    suspend fun excluirDaCultura(culturaId: Long)
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM colheita WHERE unidadeId = :id) " +
+            "OR EXISTS(SELECT 1 FROM venda WHERE unidadeId = :id)"
+    )
+    suspend fun usadaEmLancamentos(id: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM cultura WHERE unidadePadraoId = :id)")
+    suspend fun usadaComoPadrao(id: Long): Boolean
 }

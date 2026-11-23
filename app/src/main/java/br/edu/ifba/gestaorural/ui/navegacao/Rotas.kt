@@ -6,11 +6,23 @@ import br.edu.ifba.gestaorural.R
 
 /** Rotas de navegação do aplicativo. */
 object Rotas {
+    const val ARG_ID = "id"
+
+    const val PRIMEIRO_ACESSO = "primeiro_acesso"
     const val INICIO = "inicio"
     const val CULTURAS = "culturas"
     const val EQUIPAMENTOS = "equipamentos"
     const val RELATORIOS = "relatorios"
     const val CONFIGURACOES = "configuracoes"
+    const val PROPRIEDADE_FORMULARIO = "propriedade_formulario"
+    const val CULTURA_DETALHE = "cultura/{$ARG_ID}"
+    const val CULTURA_FORMULARIO = "cultura_formulario?$ARG_ID={$ARG_ID}"
+
+    fun culturaDetalhe(id: Long) = "cultura/$id"
+
+    /** Sem [id] = nova cultura. */
+    fun culturaFormulario(id: Long? = null) =
+        if (id == null) "cultura_formulario" else "cultura_formulario?$ARG_ID=$id"
 }
 
 /** Itens da barra de navegação inferior. */
