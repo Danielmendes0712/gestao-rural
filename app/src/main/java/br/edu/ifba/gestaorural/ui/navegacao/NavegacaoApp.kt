@@ -45,6 +45,8 @@ import br.edu.ifba.gestaorural.ui.configuracoes.TelaPropriedadeFormulario
 import br.edu.ifba.gestaorural.ui.culturas.TelaCulturaDetalhe
 import br.edu.ifba.gestaorural.ui.culturas.TelaCulturaFormulario
 import br.edu.ifba.gestaorural.ui.culturas.TelaCulturas
+import br.edu.ifba.gestaorural.ui.equipamentos.TelaEquipamentoDetalhe
+import br.edu.ifba.gestaorural.ui.equipamentos.TelaEquipamentoFormulario
 import br.edu.ifba.gestaorural.ui.equipamentos.TelaEquipamentos
 import br.edu.ifba.gestaorural.ui.inicio.TelaInicio
 import br.edu.ifba.gestaorural.ui.lancamento.TelaLancamento
@@ -152,6 +154,7 @@ private fun EstruturaApp(
                     TelaInicio(
                         aoRegistrar = { navController.navigate(Rotas.lancamento(it)) },
                         aoAbrirLancamento = { tipo, id -> navController.navigate(Rotas.lancamento(tipo, id)) },
+                        aoAbrirEquipamento = { navController.navigate(Rotas.equipamentoDetalhe(it)) },
                     )
                 }
                 composable(
@@ -191,7 +194,31 @@ private fun EstruturaApp(
                 ) {
                     TelaCulturaFormulario(aoConcluir = { navController.navigateUp() })
                 }
-                composable(Rotas.EQUIPAMENTOS) { TelaEquipamentos() }
+                composable(Rotas.EQUIPAMENTOS) {
+                    TelaEquipamentos(
+                        aoAbrirEquipamento = { navController.navigate(Rotas.equipamentoDetalhe(it)) },
+                        aoNovoEquipamento = { navController.navigate(Rotas.equipamentoFormulario()) },
+                    )
+                }
+                composable(
+                    Rotas.EQUIPAMENTO_DETALHE,
+                    arguments = listOf(navArgument(Rotas.ARG_ID) { type = NavType.LongType }),
+                ) {
+                    TelaEquipamentoDetalhe(
+                        aoEditar = { navController.navigate(Rotas.equipamentoFormulario(it)) },
+                        aoAbrirLancamento = { tipo, id -> navController.navigate(Rotas.lancamento(tipo, id)) },
+                        aoVoltar = { navController.navigateUp() },
+                    )
+                }
+                composable(
+                    Rotas.EQUIPAMENTO_FORMULARIO,
+                    arguments = listOf(navArgument(Rotas.ARG_ID) {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    }),
+                ) {
+                    TelaEquipamentoFormulario(aoConcluir = { navController.navigateUp() })
+                }
                 composable(Rotas.RELATORIOS) { TelaRelatorios() }
                 composable(Rotas.CONFIGURACOES) {
                     TelaConfiguracoes(aoEditarPropriedade = { navController.navigate(Rotas.PROPRIEDADE_FORMULARIO) })
@@ -213,6 +240,9 @@ private fun tituloDaTela(entrada: NavBackStackEntry?, aba: ItemBarraInferior?): 
         Rotas.PROPRIEDADE_FORMULARIO -> R.string.titulo_propriedade
         Rotas.CULTURA_DETALHE -> R.string.titulo_cultura
         Rotas.LANCAMENTO -> tituloLancamento(entrada)
+        Rotas.EQUIPAMENTO_DETALHE -> R.string.titulo_equipamento
+        Rotas.EQUIPAMENTO_FORMULARIO ->
+            if ((entrada.arguments?.getLong(Rotas.ARG_ID) ?: 0L) == 0L) R.string.equipamento_novo else R.string.titulo_editar_equipamento
         Rotas.CULTURA_FORMULARIO ->
             if ((entrada.arguments?.getLong(Rotas.ARG_ID) ?: 0L) == 0L) R.string.cultura_nova else R.string.titulo_editar_cultura
         else -> R.string.app_name

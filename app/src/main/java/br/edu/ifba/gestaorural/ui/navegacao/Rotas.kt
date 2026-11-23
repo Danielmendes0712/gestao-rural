@@ -20,9 +20,17 @@ object Rotas {
     const val CULTURA_DETALHE = "cultura/{$ARG_ID}"
     const val CULTURA_FORMULARIO = "cultura_formulario?$ARG_ID={$ARG_ID}"
 
+    const val EQUIPAMENTO_DETALHE = "equipamento/{$ARG_ID}"
+    const val EQUIPAMENTO_FORMULARIO = "equipamento_formulario?$ARG_ID={$ARG_ID}"
     const val LANCAMENTO = "lancamento/{$ARG_TIPO}?$ARG_ID={$ARG_ID}"
 
     fun culturaDetalhe(id: Long) = "cultura/$id"
+
+    fun equipamentoDetalhe(id: Long) = "equipamento/$id"
+
+    /** Sem [id] = novo equipamento. */
+    fun equipamentoFormulario(id: Long? = null) =
+        if (id == null) "equipamento_formulario" else "equipamento_formulario?$ARG_ID=$id"
 
     /** Sem [id] = novo lançamento. */
     fun lancamento(tipo: TipoLancamento, id: Long? = null) =

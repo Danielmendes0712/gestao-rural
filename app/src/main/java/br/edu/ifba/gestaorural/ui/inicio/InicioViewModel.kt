@@ -2,6 +2,8 @@ package br.edu.ifba.gestaorural.ui.inicio
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.edu.ifba.gestaorural.data.local.entity.Equipamento
+import br.edu.ifba.gestaorural.data.repository.EquipamentoRepository
 import br.edu.ifba.gestaorural.data.repository.ItemLancamento
 import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
@@ -24,6 +26,8 @@ data class EstadoInicio(
     val lancamentos: List<ItemLancamento> = emptyList(),
     /** O seletor não avança além do mês atual. */
     val podeAvancar: Boolean = false,
+    /** Equipamentos com manutenção nos próximos 7 dias ou atrasada (RF09). */
+    val manutencoes: List<Equipamento> = emptyList(),
 )
 
 /** Tela inicial: resumo do mês escolhido e lançamentos do mês (seção 8.2). */
@@ -31,6 +35,7 @@ data class EstadoInicio(
 class InicioViewModel(
     propriedadeRepository: PropriedadeRepository,
     private val lancamentoRepository: LancamentoRepository,
+    private val equipamentoRepository: EquipamentoRepository,
 ) : ViewModel() {
 
     private val mes = MutableStateFlow(Periodo.mesDe(LocalDate.now()))
@@ -43,13 +48,15 @@ class InicioViewModel(
             combine(
                 lancamentoRepository.observarResumo(periodo),
                 lancamentoRepository.observarLancamentos(propriedadeId, periodo),
-            ) { resumo, lancamentos ->
+                equipamentoRepository.observarManutencaoProxima(LocalDate.now()),
+            ) { resumo, lancamentos, manutencoes ->
                 EstadoInicio(
                     carregando = false,
                     mes = periodo,
                     resumo = resumo,
                     lancamentos = lancamentos,
                     podeAvancar = periodo.inicio.isBefore(Periodo.mesDe(LocalDate.now()).inicio),
+                    manutencoes = manutencoes,
                 )
             }
         }

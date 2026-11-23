@@ -10,6 +10,7 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 /**
  * Indicadores de produção e financeiros (regras 4 a 11 e 14 da especificação).
@@ -126,6 +127,10 @@ object Indicadores {
     }
 
     const val DIAS_AVISO_MANUTENCAO = 7L
+
+    /** Dias até a manutenção: 0 = hoje, positivo = futura, negativo = atrasada. */
+    fun diasParaManutencao(proximaManutencao: LocalDate, hoje: LocalDate): Long =
+        ChronoUnit.DAYS.between(hoje, proximaManutencao)
 
     /** Regra 14: manutenção marcada para até hoje + 7 dias (inclui as atrasadas). */
     fun manutencaoProxima(proximaManutencao: LocalDate?, hoje: LocalDate): Boolean =

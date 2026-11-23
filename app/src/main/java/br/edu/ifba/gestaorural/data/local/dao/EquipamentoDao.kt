@@ -25,6 +25,12 @@ interface EquipamentoDao {
     @Query("SELECT * FROM equipamento WHERE id = :id")
     suspend fun buscarPorId(id: Long): Equipamento?
 
+    @Query("SELECT * FROM equipamento WHERE id = :id")
+    fun observarPorId(id: Long): Flow<Equipamento?>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM gasto WHERE equipamentoId = :id)")
+    suspend fun possuiGastos(id: Long): Boolean
+
     @Query("SELECT * FROM equipamento WHERE propriedadeId = :propriedadeId ORDER BY nome COLLATE NOCASE")
     fun observarDaPropriedade(propriedadeId: Long): Flow<List<Equipamento>>
 

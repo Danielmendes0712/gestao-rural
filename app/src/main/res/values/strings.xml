@@ -228,4 +228,49 @@
     <string name="cultura_sem_colheitas">Nenhuma colheita registrada.</string>
     <string name="cultura_sem_vendas">Nenhuma venda registrada.</string>
     <string name="cultura_sem_gastos">Nenhum gasto registrado.</string>
+
+    <!-- Equipamentos -->
+    <string name="data_limpar">Limpar data</string>
+    <string name="equipamentos_vazio">Nenhum equipamento cadastrado. Toque em \"Novo equipamento\" para começar.</string>
+    <string name="equipamento_novo">Novo equipamento</string>
+    <string name="titulo_equipamento">Equipamento</string>
+    <string name="titulo_editar_equipamento">Editar equipamento</string>
+    <string name="equipamento_nome">Nome do equipamento</string>
+    <string name="equipamento_nome_dica">Ex.: Bomba do poço</string>
+    <string name="equipamento_tipo">Tipo</string>
+    <string name="equipamento_tipo_dica">Ex.: bomba d\'água, roçadeira, arado</string>
+    <string name="equipamento_aquisicao">Data de aquisição</string>
+    <string name="equipamento_proxima_manutencao">Próxima manutenção</string>
+    <string name="equipamento_proxima_manutencao_dica">Opcional. O aviso aparece no Início 7 dias antes.</string>
+    <string name="equipamento_sem_manutencao">Sem manutenção marcada</string>
+    <string name="equipamento_manutencao_lista">Manutenção: %1$s (%2$s)</string>
+    <string name="equipamento_total_gasto">Total gasto com o equipamento</string>
+    <string name="equipamento_historico">Gastos com o equipamento</string>
+    <string name="equipamento_sem_gastos">Nenhum gasto vinculado a este equipamento.</string>
+    <string name="equipamento_excluir">Excluir equipamento</string>
+    <string name="equipamento_excluir_titulo">Excluir equipamento?</string>
+    <string name="equipamento_excluir_texto">O equipamento \"%1$s\" será excluído.</string>
+    <string name="equipamento_nao_pode_excluir_titulo">Não é possível excluir</string>
+    <string name="equipamento_nao_pode_excluir_texto">Este equipamento tem gastos registrados. Para excluí-lo, exclua ou edite antes esses gastos.</string>
+    <string name="msg_equipamento_salvo">Equipamento salvo</string>
+    <string name="msg_equipamento_excluido">Equipamento excluído</string>
+    <string name="acao_entendi">Entendi</string>
+
+    <!-- Manutenção -->
+    <string name="manutencao_aviso_titulo">Manutenção próxima</string>
+    <string name="manutencao_aviso_item">%1$s: %2$s (%3$s)</string>
+    <string name="manutencao_hoje">hoje</string>
+    <string name="manutencao_amanha">amanhã</string>
+    <plurals name="manutencao_em_dias">
+        <item quantity="one">em %1$d dia</item>
+        <item quantity="other">em %1$d dias</item>
+    </plurals>
+    <plurals name="manutencao_atrasada">
+        <item quantity="one">atrasada há %1$d dia</item>
+        <item quantity="other">atrasada há %1$d dias</item>
+    </plurals>
+    <plurals name="manutencao_aviso_mais">
+        <item quantity="one">e mais %1$d equipamento</item>
+        <item quantity="other">e mais %1$d equipamentos</item>
+    </plurals>
 </resources>

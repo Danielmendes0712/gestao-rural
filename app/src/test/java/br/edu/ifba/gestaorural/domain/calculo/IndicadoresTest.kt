@@ -131,6 +131,15 @@ class IndicadoresTest {
         assertFalse(Indicadores.manutencaoProxima(null, hoje))
     }
 
+    @Test
+    fun diasParaManutencao() {
+        val hoje = dia(23)
+        assertEquals(0L, Indicadores.diasParaManutencao(dia(23), hoje))
+        assertEquals(3L, Indicadores.diasParaManutencao(dia(26), hoje))
+        assertEquals(-2L, Indicadores.diasParaManutencao(dia(21), hoje))
+        assertEquals(8L, Indicadores.diasParaManutencao(dia(1, 12), hoje)) // atravessa o mês
+    }
+
     // --- Cenário de exemplo da seção 10.1 ---
 
     @Test

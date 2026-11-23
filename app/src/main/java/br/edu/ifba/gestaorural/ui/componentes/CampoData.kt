@@ -2,11 +2,13 @@ package br.edu.ifba.gestaorural.ui.componentes
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -26,8 +28,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Campo de data (dd/MM/aaaa). Ao tocar, abre um calendário; datas futuras não podem ser escolhidas. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Campo de data obrigatória (dd/MM/aaaa). Ao tocar, abre um calendário; datas futuras não podem ser escolhidas. */
 @Composable
 fun CampoData(
     data: LocalDate,
@@ -35,41 +36,98 @@ fun CampoData(
     rotulo: String,
     modifier: Modifier = Modifier,
 ) {
+    CampoDataBase(
+        texto = FormatacaoData.formatar(data),
+        rotulo = rotulo,
+        dataInicial = data,
+        permitirFuturo = false,
+        aoEscolher = aoMudar,
+        aoLimpar = null,
+        dica = null,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Campo de data opcional: pode ficar vazio e tem botão para limpar.
+ * @param permitirFuturo verdadeiro para datas planejadas, como a próxima manutenção.
+ */
+@Composable
+fun CampoDataOpcional(
+    data: LocalDate?,
+    aoMudar: (LocalDate?) -> Unit,
+    rotulo: String,
+    permitirFuturo: Boolean,
+    modifier: Modifier = Modifier,
+    dica: String? = null,
+) {
+    CampoDataBase(
+        texto = data?.let(FormatacaoData::formatar) ?: "",
+        rotulo = rotulo,
+        dataInicial = data ?: LocalDate.now(),
+        permitirFuturo = permitirFuturo,
+        aoEscolher = { aoMudar(it) },
+        aoLimpar = if (data != null) ({ aoMudar(null) }) else null,
+        dica = dica,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CampoDataBase(
+    texto: String,
+    rotulo: String,
+    dataInicial: LocalDate,
+    permitirFuturo: Boolean,
+    aoEscolher: (LocalDate) -> Unit,
+    aoLimpar: (() -> Unit)?,
+    dica: String?,
+    modifier: Modifier,
+) {
     var aberto by remember { mutableStateOf(false) }
-    Box(modifier.fillMaxWidth()) {
-        OutlinedTextField(
-            value = FormatacaoData.formatar(data),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(rotulo) },
-            trailingIcon = {
-                Icon(painterResource(R.drawable.ic_calendario), stringResource(R.string.lancamento_escolher_data))
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Box(
-            Modifier
-                .matchParentSize()
-                .clickable { aberto = true }
-        )
+    Row(modifier.fillMaxWidth()) {
+        Box(Modifier.weight(1f)) {
+            OutlinedTextField(
+                value = texto,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(rotulo) },
+                supportingText = dica?.let { { Text(it) } },
+                trailingIcon = {
+                    Icon(painterResource(R.drawable.ic_calendario), stringResource(R.string.lancamento_escolher_data))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .clickable { aberto = true }
+            )
+        }
+        if (aoLimpar != null) {
+            IconButton(onClick = aoLimpar) {
+                Icon(painterResource(R.drawable.ic_limpar), stringResource(R.string.data_limpar))
+            }
+        }
     }
 
     if (aberto) {
         val hoje = LocalDate.now()
         val estado = rememberDatePickerState(
-            initialSelectedDateMillis = data.paraMillisUtc(),
+            initialSelectedDateMillis = dataInicial.paraMillisUtc(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                    !millisUtcParaData(utcTimeMillis).isAfter(hoje)
+                    permitirFuturo || !millisUtcParaData(utcTimeMillis).isAfter(hoje)
 
-                override fun isSelectableYear(year: Int): Boolean = year <= hoje.year
+                override fun isSelectableYear(year: Int): Boolean = permitirFuturo || year <= hoje.year
             },
         )
         DatePickerDialog(
             onDismissRequest = { aberto = false },
             confirmButton = {
                 TextButton(onClick = {
-                    estado.selectedDateMillis?.let { aoMudar(millisUtcParaData(it)) }
+                    estado.selectedDateMillis?.let { aoEscolher(millisUtcParaData(it)) }
                     aberto = false
                 }) { Text(stringResource(android.R.string.ok)) }
             },

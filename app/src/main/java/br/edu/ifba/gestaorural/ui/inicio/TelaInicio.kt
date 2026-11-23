@@ -1,5 +1,12 @@
 package br.edu.ifba.gestaorural.ui.inicio
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.res.pluralStringResource
+import br.edu.ifba.gestaorural.data.local.entity.Equipamento
+import br.edu.ifba.gestaorural.domain.calculo.Indicadores
+import br.edu.ifba.gestaorural.ui.componentes.textoPrazoManutencao
+import java.time.LocalDate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,8 +51,11 @@ import br.edu.ifba.gestaorural.util.FormatacaoMoeda
 fun TelaInicio(
     aoRegistrar: (TipoLancamento) -> Unit,
     aoAbrirLancamento: (TipoLancamento, Long) -> Unit,
+    aoAbrirEquipamento: (Long) -> Unit,
     vm: InicioViewModel = viewModel(
-        factory = fabricaViewModel { InicioViewModel(it.propriedadeRepository, it.lancamentoRepository) }
+        factory = fabricaViewModel {
+            InicioViewModel(it.propriedadeRepository, it.lancamentoRepository, it.equipamentoRepository)
+        }
     ),
 ) {
     val estado by vm.estado.collectAsStateWithLifecycle()
@@ -58,6 +68,9 @@ fun TelaInicio(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (estado.manutencoes.isNotEmpty()) {
+            item { AvisoManutencao(estado.manutencoes, aoAbrirEquipamento) }
+        }
         item {
             SeletorMes(
                 texto = FormatacaoData.formatarMes(estado.mes.inicio),
@@ -179,3 +192,52 @@ private fun BotaoLancamento(texto: String, tipo: TipoLancamento, aoClicar: () ->
         Text(texto, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
     }
 }
+
+/** Aviso de manutenção próxima (RF09): até 3 equipamentos, os mais urgentes primeiro. */
+@Composable
+private fun AvisoManutencao(equipamentos: List<Equipamento>, aoAbrir: (Long) -> Unit) {
+    val hoje = LocalDate.now()
+    val visiveis = equipamentos.take(MAXIMO_AVISOS)
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_aviso), contentDescription = null)
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.manutencao_aviso_titulo), style = MaterialTheme.typography.titleMedium)
+            }
+            visiveis.forEach { equipamento ->
+                val data = equipamento.proximaManutencao ?: return@forEach
+                Text(
+                    stringResource(
+                        R.string.manutencao_aviso_item,
+                        equipamento.nome,
+                        textoPrazoManutencao(Indicadores.diasParaManutencao(data, hoje)),
+                        FormatacaoData.formatar(data),
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { aoAbrir(equipamento.id) }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+            val restantes = equipamentos.size - visiveis.size
+            if (restantes > 0) {
+                Text(
+                    pluralStringResource(R.plurals.manutencao_aviso_mais, restantes, restantes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+private const val MAXIMO_AVISOS = 3

@@ -3,6 +3,7 @@ package br.edu.ifba.gestaorural.ui.componentes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
@@ -114,4 +115,13 @@ fun CategoriaGasto.icone(): Int = when (this) {
     CategoriaGasto.MANUTENCAO -> R.drawable.ic_configuracoes
     CategoriaGasto.COMBUSTIVEL -> R.drawable.ic_combustivel
     CategoriaGasto.OUTROS -> R.drawable.ic_outros
+}
+
+/** Prazo da manutenção: "hoje", "amanhã", "em 3 dias", "atrasada há 2 dias". */
+@Composable
+fun textoPrazoManutencao(dias: Long): String = when {
+    dias == 0L -> stringResource(R.string.manutencao_hoje)
+    dias == 1L -> stringResource(R.string.manutencao_amanha)
+    dias > 1L -> pluralStringResource(R.plurals.manutencao_em_dias, dias.toInt(), dias.toInt())
+    else -> pluralStringResource(R.plurals.manutencao_atrasada, (-dias).toInt(), (-dias).toInt())
 }

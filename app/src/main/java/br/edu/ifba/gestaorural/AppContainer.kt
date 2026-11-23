@@ -4,6 +4,7 @@ import android.content.Context
 import br.edu.ifba.gestaorural.data.local.AppDatabase
 import br.edu.ifba.gestaorural.data.repository.AreaRepository
 import br.edu.ifba.gestaorural.data.repository.CulturaRepository
+import br.edu.ifba.gestaorural.data.repository.EquipamentoRepository
 import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.UnidadeMedidaRepository
@@ -21,4 +22,5 @@ class AppContainer(private val context: Context) {
     val culturaRepository by lazy { CulturaRepository(banco) }
     val unidadeMedidaRepository by lazy { UnidadeMedidaRepository(banco) }
     val lancamentoRepository by lazy { LancamentoRepository(banco) }
+    val equipamentoRepository by lazy { EquipamentoRepository(banco) }
 }
