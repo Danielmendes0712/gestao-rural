@@ -111,5 +111,24 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | 3 | Primeiro acesso, configurações, áreas, culturas e unidades | Concluída (40 unitários e 30 instrumentados passando) |
 | 4 | Início e lançamentos | Concluída (51 unitários e 36 instrumentados passando) |
 | 5 | Equipamentos e aviso de manutenção | Concluída (52 unitários e 40 instrumentados passando) |
-| 6 | Relatórios e testes finais | Pendente |
+| 6 | Relatórios e testes finais | Concluída (62 unitários e 42 instrumentados passando) |
 | 7 | Revisão de usabilidade e APK de teste | Pendente |
+
+## Testes e critérios de aceite
+
+Resultado da execução em 23/11/2026, com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
+
+| Tipo | Classes | Testes | Resultado |
+|---|---|---|---|
+| Unitários (`app/src/test`) | 14 | 62 | 62 passaram |
+| Instrumentados (`app/src/androidTest`) | 10 | 42 | 42 passaram |
+
+Critérios de aceite (seção 10 da especificação):
+
+| Critério | Como foi verificado | Situação |
+|---|---|---|
+| Funciona com o modo avião ativado | App fechado e reaberto com o modo avião ligado; navegação do Início aos relatórios | Atendido |
+| Manifest sem a permissão `INTERNET` | `aapt dump permissions` no APK final: só a permissão interna do AndroidX | Atendido |
+| Todos os testes da seção 9 passam | Tabela acima | Atendido |
+| Relatórios batem com o cenário 10.1 | Testes `GeradorRelatorioTest` e `RelatorioRepositoryTest` e conferência na tela: produção 200 maços; 200 maços/tarefa (459,1/ha); receita R$ 300,00; resultado da Alface R$ 240,00; resultado da propriedade R$ 150,00; preço médio R$ 2,00/maço | Atendido |
+| Dados permanecem após fechar e reabrir | App encerrado à força (`am force-stop`) e reaberto com os dados intactos | Atendido |

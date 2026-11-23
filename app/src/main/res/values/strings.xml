@@ -273,4 +273,34 @@
         <item quantity="one">e mais %1$d equipamento</item>
         <item quantity="other">e mais %1$d equipamentos</item>
     </plurals>
+
+    <!-- Relatórios -->
+    <string name="filtro_mes_atual">Mês atual</string>
+    <string name="filtro_mes_anterior">Mês anterior</string>
+    <string name="filtro_ultimos_3_meses">Últimos 3 meses</string>
+    <string name="filtro_ano_atual">Ano atual</string>
+    <string name="filtro_personalizado">Personalizado</string>
+    <string name="filtro_de">De</string>
+    <string name="filtro_ate">Até</string>
+    <string name="filtro_erro_datas">A data inicial não pode ser depois da final</string>
+    <string name="relatorio_periodo">De %1$s a %2$s</string>
+    <string name="relatorio_propriedade">Propriedade</string>
+    <string name="relatorio_receita_total">Receita total</string>
+    <string name="relatorio_gastos_por_categoria">Gastos por categoria</string>
+    <string name="relatorio_sem_gastos">Nenhum gasto no período.</string>
+    <string name="relatorio_gastos_diretos_culturas">Gastos diretos das culturas</string>
+    <string name="relatorio_gastos_gerais">Gastos gerais</string>
+    <string name="relatorio_gasto_total">Gasto total</string>
+    <string name="relatorio_resultado">Resultado</string>
+    <string name="relatorio_por_cultura">Por cultura</string>
+    <string name="relatorio_sem_culturas">Nenhuma cultura para mostrar.</string>
+    <string name="relatorio_producao">Produção</string>
+    <string name="relatorio_produtividade">Produtividade</string>
+    <string name="relatorio_produtividade_valor">%1$s %2$s por tarefa · %3$s %2$s por hectare</string>
+    <string name="relatorio_sem_area">Informe o tamanho da área para ver a produtividade</string>
+    <string name="relatorio_receita">Receita</string>
+    <string name="relatorio_gastos_diretos">Gastos diretos</string>
+    <string name="relatorio_preco_medio">Preço médio de venda</string>
+    <string name="relatorio_preco_medio_valor">%1$s por %2$s</string>
+    <string name="relatorio_sem_vendas">Sem vendas no período</string>
 </resources>

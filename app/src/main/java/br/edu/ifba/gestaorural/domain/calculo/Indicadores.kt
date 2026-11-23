@@ -1,5 +1,6 @@
 package br.edu.ifba.gestaorural.domain.calculo
 
+import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
 import br.edu.ifba.gestaorural.domain.model.Periodo
 import br.edu.ifba.gestaorural.domain.model.Produtividade
 import br.edu.ifba.gestaorural.domain.model.RegistroColheita
@@ -80,6 +81,14 @@ object Indicadores {
         gastos
             .filter { it.culturaId == null && periodo.contem(it.data) }
             .sumOf { it.valorCentavos }
+
+    /** Soma dos gastos do período por categoria; só as categorias com gasto, na ordem do enum. */
+    fun gastosPorCategoria(gastos: List<RegistroGasto>, periodo: Periodo): Map<CategoriaGasto, Long> {
+        val somas = gastos.filter { periodo.contem(it.data) }
+            .groupBy { it.categoria }
+            .mapValues { (_, lista) -> lista.sumOf { it.valorCentavos } }
+        return CategoriaGasto.entries.filter { (somas[it] ?: 0) > 0 }.associateWith { somas.getValue(it) }
+    }
 
     /** Regra 9: receita da cultura − gastos diretos da cultura. */
     fun resultadoCultura(receitaCentavos: Long, gastosDiretosCentavos: Long): Long =

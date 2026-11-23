@@ -10,6 +10,7 @@ import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
 import br.edu.ifba.gestaorural.domain.calculo.ConversaoArea
 import br.edu.ifba.gestaorural.domain.calculo.RegrasCadastro
 import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
+import br.edu.ifba.gestaorural.domain.model.FiltroPeriodo
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 import br.edu.ifba.gestaorural.domain.model.TipoMedida
 import br.edu.ifba.gestaorural.domain.model.UnidadeArea
@@ -124,4 +125,13 @@ fun textoPrazoManutencao(dias: Long): String = when {
     dias == 1L -> stringResource(R.string.manutencao_amanha)
     dias > 1L -> pluralStringResource(R.plurals.manutencao_em_dias, dias.toInt(), dias.toInt())
     else -> pluralStringResource(R.plurals.manutencao_atrasada, (-dias).toInt(), (-dias).toInt())
+}
+
+@StringRes
+fun FiltroPeriodo.rotulo(): Int = when (this) {
+    FiltroPeriodo.MES_ATUAL -> R.string.filtro_mes_atual
+    FiltroPeriodo.MES_ANTERIOR -> R.string.filtro_mes_anterior
+    FiltroPeriodo.ULTIMOS_3_MESES -> R.string.filtro_ultimos_3_meses
+    FiltroPeriodo.ANO_ATUAL -> R.string.filtro_ano_atual
+    FiltroPeriodo.PERSONALIZADO -> R.string.filtro_personalizado
 }
