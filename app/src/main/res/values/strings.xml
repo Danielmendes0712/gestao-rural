@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gestão Rural</string>
+
+    <!-- Navegação -->
+    <string name="menu_inicio">Início</string>
+    <string name="menu_culturas">Culturas</string>
+    <string name="menu_equipamentos">Equipamentos</string>
+    <string name="menu_relatorios">Relatórios</string>
+    <string name="menu_configuracoes">Configurações</string>
+    <string name="acao_voltar">Voltar</string>
+
+    <!-- Provisório -->
+    <string name="tela_em_construcao">Esta tela está em construção.</string>
+</resources>

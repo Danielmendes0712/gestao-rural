@@ -1,0 +1,104 @@
+# Gestão Rural
+
+Aplicativo Android de gestão produtiva e financeira para agricultores familiares, desenvolvido como Trabalho de Conclusão de Curso (TCC) de Daniel Mendes do Nascimento, no curso de Análise e Desenvolvimento de Sistemas do IFBA.
+
+O aplicativo permite que o produtor saiba **quanto produz, quanto gasta e quanto lucra**, por cultura e no total. Ele funciona **sem internet**: não declara a permissão `INTERNET`, e nenhum dado sai do aparelho.
+
+A especificação completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
+
+## Tecnologias e versões
+
+| Item | Versão |
+|---|---|
+| Kotlin | 2.4.21 |
+| Android Gradle Plugin (AGP) | 9.5.2, com Kotlin embutido |
+| Gradle (wrapper) | 9.9.2 |
+| KSP | 2.3.14 |
+| Jetpack Compose (BOM) | 2026.11.01, com Material 3 |
+| Navigation Compose | 2.10.2 |
+| Room | 2.8.5 |
+| Lifecycle (ViewModel Compose) | 2.11.1 |
+| Activity Compose | 1.13.0 |
+| AndroidX Core KTX | 1.19.1 |
+| Kotlin Coroutines e Flow | 1.11.0 |
+| JUnit | 4.13.2 |
+| AndroidX Test (ext-junit / runner) | 1.3.0 / 1.7.0 |
+
+- `minSdk` 26 (Android 8.0), `targetSdk` 37, `compileSdk` 37.1 (exigido pelo Compose 1.13).
+- Bytecode Java 17. O build foi testado com o JDK 25.
+- Arquitetura MVVM com camada de repositório e injeção de dependências manual (`AppContainer`).
+
+## Como executar
+
+Pré-requisitos: JDK 17 ou superior e Android SDK. O Android Studio já instala os dois.
+
+1. Abra a pasta do projeto no Android Studio, ou crie um arquivo `local.properties` com o caminho do SDK:
+   ```properties
+   sdk.dir=/caminho/para/Android/Sdk
+   ```
+2. Gere o APK de depuração:
+   ```bash
+   ./gradlew assembleDebug
+   ```
+   O arquivo é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+3. Com um aparelho ou emulador conectado, instale o app:
+   ```bash
+   ./gradlew installDebug
+   ```
+
+## Como rodar os testes
+
+Testes unitários (regras de cálculo e formatação, sem Android):
+
+```bash
+./gradlew test
+```
+
+Testes instrumentados (banco Room em memória). Precisam de um aparelho ou emulador conectado:
+
+```bash
+./gradlew connectedAndroidTest
+```
+
+Os relatórios ficam em `app/build/reports/tests/`.
+
+## Estrutura de pastas
+
+```
+app/src/main/java/br/edu/ifba/gestaorural/
+├── GestaoRuralApp.kt            // Application, cria o AppContainer
+├── AppContainer.kt              // injeção manual de dependências
+├── MainActivity.kt
+├── data/
+│   ├── local/                   // banco Room: AppDatabase, conversores, seed, entity/, dao/
+│   └── repository/              // repositórios
+├── domain/
+│   ├── model/                   // enums e classes de resultado (relatórios)
+│   └── calculo/                 // regras de negócio puras (sem Android/Room)
+├── ui/
+│   ├── theme/                   // cores, tipografia e tema
+│   ├── navegacao/               // rotas e estrutura de navegação
+│   ├── componentes/             // componentes reutilizáveis
+│   ├── inicio/
+│   ├── lancamento/              // colheita, venda e gasto
+│   ├── culturas/
+│   ├── equipamentos/
+│   ├── relatorios/
+│   └── configuracoes/
+└── util/                        // formatação de moeda, data e quantidade
+
+app/src/test/        // testes unitários
+app/src/androidTest/ // testes de DAO e repositório com Room em memória
+```
+
+## Andamento
+
+| Etapa | Conteúdo | Situação |
+|---|---|---|
+| 1 | Criação do projeto, dependências, tema, navegação vazia, README | Concluída |
+| 2 | Camada de dados e `domain/calculo` com testes | Pendente |
+| 3 | Primeiro acesso, configurações, áreas, culturas e unidades | Pendente |
+| 4 | Início e lançamentos | Pendente |
+| 5 | Equipamentos e aviso de manutenção | Pendente |
+| 6 | Relatórios e testes finais | Pendente |
+| 7 | Revisão de usabilidade e APK de teste | Pendente |
