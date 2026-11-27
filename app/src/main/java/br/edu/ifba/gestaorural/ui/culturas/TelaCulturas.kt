@@ -1,6 +1,13 @@
 package br.edu.ifba.gestaorural.ui.culturas
 
 import androidx.compose.foundation.layout.Arrangement
+import br.edu.ifba.gestaorural.ui.componentes.IconeCircular
+import br.edu.ifba.gestaorural.ui.componentes.Espaco
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +64,7 @@ fun TelaCulturas(
                 )
             }
             if (estado.culturas.isEmpty()) {
-                item { EstadoVazio(stringResource(R.string.culturas_vazio)) }
+                item { EstadoVazio(stringResource(R.string.culturas_vazio), icone = R.drawable.ic_culturas) }
             }
             items(estado.culturas, key = { it.cultura.id }) { resumo ->
                 CartaoCultura(resumo, aoClicar = { aoAbrirCultura(resumo.cultura.id) })
@@ -76,27 +83,44 @@ fun TelaCulturas(
 
 @Composable
 private fun CartaoCultura(resumo: CulturaResumo, aoClicar: () -> Unit) {
-    Card(onClick = aoClicar, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(resumo.cultura.nome, style = MaterialTheme.typography.titleLarge)
-            Text(
-                stringResource(R.string.cultura_producao_mes, textoQuantidade(resumo.producao, resumo.unidadePadrao)),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            resumo.area?.let {
+    val descricao = stringResource(R.string.cultura_ver_detalhes, resumo.cultura.nome)
+    Card(
+        onClick = aoClicar,
+        // O leitor de tela anuncia a ação: "toque duas vezes para ver detalhes de Alface".
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { onClick(label = descricao) { aoClicar(); true } },
+    ) {
+        Row(Modifier.padding(Espaco.medio), verticalAlignment = Alignment.CenterVertically) {
+            IconeCircular(R.drawable.ic_culturas)
+            Spacer(Modifier.size(Espaco.medio))
+            Column(Modifier.weight(1f)) {
+                Text(resumo.cultura.nome, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(R.string.cultura_na_area, it.nome),
+                    stringResource(R.string.cultura_producao_mes, textoQuantidade(resumo.producao, resumo.unidadePadrao)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                resumo.area?.let {
+                    Text(
+                        stringResource(R.string.cultura_na_area, it.nome),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (!resumo.cultura.ativa) {
+                    Text(
+                        stringResource(R.string.cultura_inativa),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
-            if (!resumo.cultura.ativa) {
-                Text(
-                    stringResource(R.string.cultura_inativa),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            Icon(
+                painterResource(R.drawable.ic_seta_direita),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

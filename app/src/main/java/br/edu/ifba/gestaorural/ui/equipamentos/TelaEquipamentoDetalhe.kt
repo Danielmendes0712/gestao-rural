@@ -31,7 +31,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.domain.calculo.Indicadores
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
-import br.edu.ifba.gestaorural.ui.componentes.BotaoComIcone
+import br.edu.ifba.gestaorural.ui.componentes.AcaoBarra
+import br.edu.ifba.gestaorural.ui.componentes.ConfigurarBarraSuperior
+import br.edu.ifba.gestaorural.ui.componentes.Espaco
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
 import br.edu.ifba.gestaorural.ui.componentes.LinhaInformacao
 import br.edu.ifba.gestaorural.ui.componentes.LinhaLancamento
@@ -40,6 +42,7 @@ import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.TituloSecao
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
 import br.edu.ifba.gestaorural.ui.componentes.textoPrazoManutencao
+import br.edu.ifba.gestaorural.ui.theme.CoresApp
 import br.edu.ifba.gestaorural.util.FormatacaoData
 import br.edu.ifba.gestaorural.util.FormatacaoMoeda
 import java.time.LocalDate
@@ -72,15 +75,18 @@ fun TelaEquipamentoDetalhe(
     val hoje = LocalDate.now()
     val naoInformado = stringResource(R.string.nao_informado)
 
+    ConfigurarBarraSuperior(
+        titulo = equipamento.nome,
+        acao = AcaoBarra(R.drawable.ic_editar, stringResource(R.string.acao_editar)) { aoEditar(equipamento.id) },
+    )
+
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(Espaco.medio),
+        verticalArrangement = Arrangement.spacedBy(Espaco.pequeno),
     ) {
-        Text(equipamento.nome, style = MaterialTheme.typography.headlineMedium)
-
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Text(
@@ -90,8 +96,9 @@ fun TelaEquipamentoDetalhe(
                 )
                 Text(
                     FormatacaoMoeda.formatarCentavos(detalhe.totalGastoCentavos),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = MaterialTheme.typography.displaySmall,
                 )
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 LinhaInformacao(stringResource(R.string.equipamento_tipo), equipamento.tipo.ifBlank { naoInformado })
                 LinhaInformacao(
                     stringResource(R.string.equipamento_aquisicao),
@@ -112,17 +119,11 @@ fun TelaEquipamentoDetalhe(
                             "${FormatacaoData.formatar(proxima)} (${textoPrazoManutencao(Indicadores.diasParaManutencao(proxima, hoje))})"
                         },
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (urgente) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        color = if (urgente) CoresApp.atual.aviso else MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
         }
-
-        BotaoComIcone(
-            texto = stringResource(R.string.acao_editar),
-            icone = R.drawable.ic_editar,
-            aoClicar = { aoEditar(equipamento.id) },
-        )
 
         TituloSecao(stringResource(R.string.equipamento_historico), Modifier.padding(top = 8.dp))
         if (detalhe.gastos.isEmpty()) {
@@ -134,7 +135,7 @@ fun TelaEquipamentoDetalhe(
         } else {
             Card(Modifier.fillMaxWidth()) {
                 detalhe.gastos.forEachIndexed { indice, item ->
-                    if (indice > 0) HorizontalDivider()
+                    if (indice > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     LinhaLancamento(item, mostrarCultura = true) { aoAbrirLancamento(item.tipo, item.id) }
                 }
             }

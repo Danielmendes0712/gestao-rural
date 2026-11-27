@@ -22,6 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.util.FormatacaoData
 import java.time.Instant
@@ -97,12 +101,16 @@ private fun CampoDataBase(
                 trailingIcon = {
                     Icon(painterResource(R.drawable.ic_calendario), stringResource(R.string.lancamento_escolher_data))
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clearAndSetSemantics {},
             )
+            val descricao = listOfNotNull(rotulo, texto.ifBlank { null }).joinToString(": ")
             Box(
                 Modifier
                     .matchParentSize()
-                    .clickable { aberto = true }
+                    .clickable(role = Role.Button) { aberto = true }
+                    .semantics { contentDescription = descricao }
             )
         }
         if (aoLimpar != null) {

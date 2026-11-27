@@ -17,8 +17,8 @@ android {
         applicationId = "br.edu.ifba.gestaorural"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -80,4 +80,18 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+/**
+ * Gera o APK de teste (assinado com a chave de depuração) com nome legível:
+ * app/build/apk-teste/gestao-rural-<versão>-teste.apk
+ */
+tasks.register<Copy>("gerarApkTeste") {
+    group = "distribuição"
+    description = "Gera o APK de teste para instalar em celulares."
+    dependsOn("assembleDebug")
+    val versao = android.defaultConfig.versionName
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(layout.buildDirectory.dir("apk-teste"))
+    rename { "gestao-rural-$versao-teste.apk" }
 }

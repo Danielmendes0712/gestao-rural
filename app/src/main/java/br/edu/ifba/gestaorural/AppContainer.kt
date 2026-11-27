@@ -6,6 +6,7 @@ import br.edu.ifba.gestaorural.data.repository.AreaRepository
 import br.edu.ifba.gestaorural.data.repository.CulturaRepository
 import br.edu.ifba.gestaorural.data.repository.EquipamentoRepository
 import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
+import br.edu.ifba.gestaorural.data.repository.PreferenciasRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.RelatorioRepository
 import br.edu.ifba.gestaorural.data.repository.UnidadeMedidaRepository
@@ -25,4 +26,5 @@ class AppContainer(private val context: Context) {
     val lancamentoRepository by lazy { LancamentoRepository(banco) }
     val equipamentoRepository by lazy { EquipamentoRepository(banco) }
     val relatorioRepository by lazy { RelatorioRepository(banco) }
+    val preferenciasRepository by lazy { PreferenciasRepository(context) }
 }

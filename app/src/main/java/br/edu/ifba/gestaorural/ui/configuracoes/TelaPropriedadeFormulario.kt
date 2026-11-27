@@ -1,10 +1,7 @@
 package br.edu.ifba.gestaorural.ui.configuracoes
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,9 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.domain.model.UnidadeArea
-import br.edu.ifba.gestaorural.ui.componentes.BotaoPrincipal
+import br.edu.ifba.gestaorural.ui.componentes.LayoutFormulario
 import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
-import br.edu.ifba.gestaorural.ui.componentes.EspacoFormulario
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.OpcoesGrandes
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
@@ -68,13 +64,7 @@ private fun FormularioPropriedade(
         TelaCarregando()
         return
     }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = EspacoFormulario,
-    ) {
+    LayoutFormulario(textoBotao = textoBotao, aoConfirmar = vm::salvar) {
         cabecalho()
         CampoTexto(
             valor = vm.nome,
@@ -112,6 +102,5 @@ private fun FormularioPropriedade(
             )
         }
 
-        BotaoPrincipal(texto = textoBotao, aoClicar = vm::salvar)
     }
 }

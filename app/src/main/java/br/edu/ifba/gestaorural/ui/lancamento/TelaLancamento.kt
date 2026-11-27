@@ -5,19 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -33,11 +28,13 @@ import br.edu.ifba.gestaorural.data.local.entity.Cultura
 import br.edu.ifba.gestaorural.data.local.entity.Equipamento
 import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
-import br.edu.ifba.gestaorural.ui.componentes.BotaoPrincipal
+import br.edu.ifba.gestaorural.ui.componentes.AcaoBarra
+import br.edu.ifba.gestaorural.ui.componentes.BotaoComIcone
+import br.edu.ifba.gestaorural.ui.componentes.ConfigurarBarraSuperior
+import br.edu.ifba.gestaorural.ui.componentes.LayoutFormulario
 import br.edu.ifba.gestaorural.ui.componentes.CampoData
 import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
-import br.edu.ifba.gestaorural.ui.componentes.EspacoFormulario
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.Seletor
@@ -49,6 +46,7 @@ import br.edu.ifba.gestaorural.ui.componentes.rotulo
 @Composable
 fun TelaLancamento(
     aoConcluir: () -> Unit,
+    aoCadastrarCultura: () -> Unit,
     vm: LancamentoViewModel = viewModel(
         factory = fabricaViewModel {
             LancamentoViewModel(
@@ -74,35 +72,21 @@ fun TelaLancamento(
         return
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = EspacoFormulario,
-    ) {
+    val descricaoExcluir = stringResource(R.string.lancamento_excluir)
+    ConfigurarBarraSuperior(
+        acao = if (vm.edicao) AcaoBarra(R.drawable.ic_excluir, descricaoExcluir, vm::pedirExclusao) else null,
+    )
+
+    LayoutFormulario(textoBotao = stringResource(R.string.acao_salvar), aoConfirmar = vm::salvar) {
         CampoData(data = vm.data, aoMudar = vm::aoMudarData, rotulo = stringResource(R.string.lancamento_data))
 
         when (vm.tipo) {
-            TipoLancamento.COLHEITA, TipoLancamento.VENDA -> CamposColheitaOuVenda(vm)
+            TipoLancamento.COLHEITA, TipoLancamento.VENDA -> CamposColheitaOuVenda(vm, aoCadastrarCultura)
             TipoLancamento.GASTO -> CamposGasto(vm)
         }
 
         vm.erroGeral?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
-        }
-        BotaoPrincipal(texto = stringResource(R.string.acao_salvar), aoClicar = vm::salvar)
-
-        if (vm.edicao) {
-            TextButton(
-                onClick = vm::pedirExclusao,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Icon(painterResource(R.drawable.ic_excluir), null, Modifier.size(20.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.lancamento_excluir))
-            }
         }
     }
 
@@ -120,9 +104,19 @@ fun TelaLancamento(
 
 /** Colheita e venda: cultura → unidade → quantidade → (venda) valor total. */
 @Composable
-private fun CamposColheitaOuVenda(vm: LancamentoViewModel) {
+private fun CamposColheitaOuVenda(vm: LancamentoViewModel, aoCadastrarCultura: () -> Unit) {
     if (vm.culturas.isEmpty()) {
-        EstadoVazio(stringResource(R.string.lancamento_sem_culturas))
+        EstadoVazio(
+            texto = stringResource(R.string.lancamento_sem_culturas),
+            icone = R.drawable.ic_culturas,
+            acao = {
+                BotaoComIcone(
+                    texto = stringResource(R.string.lancamento_cadastrar_cultura),
+                    icone = R.drawable.ic_adicionar,
+                    aoClicar = aoCadastrarCultura,
+                )
+            },
+        )
         return
     }
     Seletor(
@@ -226,9 +220,9 @@ private fun GradeCategorias(selecionada: CategoriaGasto?, aoSelecionar: (Categor
                         selected = marcada,
                         onClick = { aoSelecionar(categoria) },
                         shape = MaterialTheme.shapes.medium,
-                        color = if (marcada) cores.primaryContainer else cores.surface,
+                        color = if (marcada) cores.primaryContainer else cores.surfaceContainerLow,
                         contentColor = if (marcada) cores.onPrimaryContainer else cores.onSurface,
-                        border = BorderStroke(if (marcada) 2.dp else 1.dp, if (marcada) cores.primary else cores.outline),
+                        border = BorderStroke(if (marcada) 2.dp else 1.dp, if (marcada) cores.primary else cores.outlineVariant),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 56.dp),

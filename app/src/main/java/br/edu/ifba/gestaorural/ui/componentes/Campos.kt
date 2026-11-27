@@ -24,6 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -57,6 +62,7 @@ fun CampoTexto(
         prefix = prefixo?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(
             keyboardType = teclado,
+            imeAction = ImeAction.Next,
             capitalization = if (teclado == KeyboardType.Text) {
                 KeyboardCapitalization.Sentences
             } else {
@@ -83,8 +89,9 @@ fun <T> Seletor(
     var aberto by remember { mutableStateOf(false) }
     val apoio = erro ?: dica
     Box(modifier.fillMaxWidth()) {
+        val textoAtual = if (selecionado != null) textoDe(selecionado) else textoVazio
         OutlinedTextField(
-            value = if (selecionado != null) textoDe(selecionado) else textoVazio,
+            value = textoAtual,
             onValueChange = {},
             readOnly = true,
             enabled = habilitado,
@@ -92,13 +99,18 @@ fun <T> Seletor(
             isError = erro != null,
             supportingText = apoio?.let { { Text(it) } },
             trailingIcon = { Icon(painterResource(R.drawable.ic_expandir), contentDescription = null) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
         )
-        // Camada transparente que captura o toque em todo o campo.
+        // Camada transparente que captura o toque em todo o campo e é anunciada como botão
+        // pelo leitor de tela ("Cultura: Alface").
+        val descricao = listOfNotNull(rotulo, textoAtual.ifBlank { null }, erro).joinToString(": ")
         Box(
             Modifier
                 .matchParentSize()
-                .clickable(enabled = habilitado) { aberto = true }
+                .clickable(enabled = habilitado, role = Role.Button) { aberto = true }
+                .semantics { contentDescription = descricao }
         )
         DropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
             opcoes.forEach { opcao ->
@@ -135,14 +147,19 @@ fun <T> OpcoesGrandes(
                 onClick = { aoSelecionar(opcao) },
                 enabled = habilitado,
                 shape = MaterialTheme.shapes.medium,
-                color = if (marcado) cores.primaryContainer else cores.surface,
+                color = if (marcado) cores.primaryContainer else cores.surfaceContainerLow,
                 contentColor = if (marcado) cores.onPrimaryContainer else cores.onSurface,
-                border = BorderStroke(if (marcado) 2.dp else 1.dp, if (marcado) cores.primary else cores.outline),
+                border = BorderStroke(if (marcado) 2.dp else 1.dp, if (marcado) cores.primary else cores.outlineVariant),
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 64.dp),
             ) {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Column(
+                    Modifier
+                        .heightIn(min = 64.dp)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(titulo(opcao), style = MaterialTheme.typography.titleMedium)
                     descricao?.let {
                         Text(it(opcao), style = MaterialTheme.typography.bodyMedium)

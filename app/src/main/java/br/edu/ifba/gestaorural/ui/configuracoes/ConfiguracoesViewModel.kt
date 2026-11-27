@@ -10,9 +10,11 @@ import br.edu.ifba.gestaorural.data.local.entity.Area
 import br.edu.ifba.gestaorural.data.local.entity.Propriedade
 import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
 import br.edu.ifba.gestaorural.data.repository.AreaRepository
+import br.edu.ifba.gestaorural.data.repository.PreferenciasRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.ResultadoOperacao
 import br.edu.ifba.gestaorural.data.repository.UnidadeMedidaRepository
+import br.edu.ifba.gestaorural.domain.model.ModoTema
 import br.edu.ifba.gestaorural.domain.model.TipoMedida
 import br.edu.ifba.gestaorural.ui.componentes.EdicaoUnidade
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +44,13 @@ class ConfiguracoesViewModel(
     propriedadeRepository: PropriedadeRepository,
     private val areaRepository: AreaRepository,
     private val unidadeRepository: UnidadeMedidaRepository,
+    private val preferenciasRepository: PreferenciasRepository,
 ) : ViewModel() {
+
+    /** Aparência escolhida (automático segue o tema do aparelho). */
+    val modoTema: StateFlow<ModoTema> = preferenciasRepository.modoTema
+
+    fun definirModoTema(modo: ModoTema) = preferenciasRepository.definirModoTema(modo)
 
     val estado: StateFlow<EstadoConfiguracoes> = propriedadeRepository.observarPrincipal()
         .filterNotNull()

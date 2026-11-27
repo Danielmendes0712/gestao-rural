@@ -158,7 +158,6 @@
     <string name="inicio_mes_seguinte">Próximo mês</string>
     <string name="inicio_recebido">Recebido</string>
     <string name="inicio_gasto">Gasto</string>
-    <string name="inicio_resultado">Resultado</string>
     <string name="inicio_lancamentos_mes">Lançamentos do mês</string>
     <string name="inicio_sem_lancamentos">Nenhum lançamento neste mês.</string>
     <string name="registrar_colheita">Registrar colheita</string>
@@ -303,4 +302,17 @@
     <string name="relatorio_preco_medio">Preço médio de venda</string>
     <string name="relatorio_preco_medio_valor">%1$s por %2$s</string>
     <string name="relatorio_sem_vendas">Sem vendas no período</string>
+
+    <!-- Redesign (etapa 7) -->
+    <string name="inicio_resultado_mes">Resultado do mês</string>
+    <string name="inicio_registrar">Registrar</string>
+    <string name="inicio_hoje">Hoje</string>
+    <string name="inicio_ontem">Ontem</string>
+    <string name="config_secao_aparencia">Aparência</string>
+    <string name="config_aparencia_explicacao">Escolha as cores do aplicativo. No automático, segue o tema do celular.</string>
+    <string name="tema_automatico">Automático</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_escuro">Escuro</string>
+    <string name="lancamento_cadastrar_cultura">Cadastrar cultura</string>
+    <string name="cultura_ver_detalhes">Ver detalhes de %1$s</string>
 </resources>

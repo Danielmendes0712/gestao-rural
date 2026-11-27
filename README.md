@@ -46,6 +46,20 @@ Pré-requisitos: JDK 17 ou superior e Android SDK. O Android Studio já instala 
    ./gradlew installDebug
    ```
 
+## APK de teste
+
+Gera um APK instalável (assinado com a chave de depuração do Android):
+
+```bash
+./gradlew gerarApkTeste
+```
+
+O arquivo fica em `app/build/apk-teste/gestao-rural-1.0.0-teste.apk`. Para instalar, copie-o para o celular e abra; se o Android pedir, permita a instalação de apps desta origem. Também é possível instalar pelo cabo com `adb install app/build/apk-teste/gestao-rural-1.0.0-teste.apk`.
+
+## Aparência
+
+O aplicativo tem tema claro e escuro. Por padrão segue o tema do celular (**Automático**); o usuário pode escolher **Claro** ou **Escuro** em Configurações → Aparência. A escolha fica guardada no aparelho.
+
 ## Como rodar os testes
 
 Testes unitários (regras de cálculo e formatação, sem Android):
@@ -112,11 +126,11 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | 4 | Início e lançamentos | Concluída (51 unitários e 36 instrumentados passando) |
 | 5 | Equipamentos e aviso de manutenção | Concluída (52 unitários e 40 instrumentados passando) |
 | 6 | Relatórios e testes finais | Concluída (62 unitários e 42 instrumentados passando) |
-| 7 | Revisão de usabilidade e APK de teste | Pendente |
+| 7 | Revisão de usabilidade, redesign (tema claro/escuro) e APK de teste | Concluída (62 unitários e 42 instrumentados passando) |
 
 ## Testes e critérios de aceite
 
-Resultado da execução em 23/11/2026, com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
+Resultado da execução em 27/11/2026 (versão 1.0.0), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
 
 | Tipo | Classes | Testes | Resultado |
 |---|---|---|---|

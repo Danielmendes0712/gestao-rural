@@ -1,10 +1,7 @@
 package br.edu.ifba.gestaorural.ui.equipamentos
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -13,10 +10,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
-import br.edu.ifba.gestaorural.ui.componentes.BotaoPrincipal
+import br.edu.ifba.gestaorural.ui.componentes.LayoutFormulario
 import br.edu.ifba.gestaorural.ui.componentes.CampoDataOpcional
 import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
-import br.edu.ifba.gestaorural.ui.componentes.EspacoFormulario
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
@@ -42,13 +38,7 @@ fun TelaEquipamentoFormulario(
         TelaCarregando()
         return
     }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = EspacoFormulario,
-    ) {
+    LayoutFormulario(textoBotao = stringResource(R.string.acao_salvar), aoConfirmar = vm::salvar) {
         CampoTexto(
             valor = vm.nome,
             aoMudar = vm::aoMudarNome,
@@ -76,6 +66,5 @@ fun TelaEquipamentoFormulario(
             permitirFuturo = true,
             dica = stringResource(R.string.equipamento_proxima_manutencao_dica),
         )
-        BotaoPrincipal(texto = stringResource(R.string.acao_salvar), aoClicar = vm::salvar)
     }
 }

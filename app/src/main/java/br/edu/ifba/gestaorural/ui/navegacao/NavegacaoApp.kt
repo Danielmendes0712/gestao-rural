@@ -1,21 +1,25 @@
 package br.edu.ifba.gestaorural.ui.navegacao
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -37,6 +43,8 @@ import androidx.navigation.navArgument
 import br.edu.ifba.gestaorural.GestaoRuralApp
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
+import br.edu.ifba.gestaorural.ui.componentes.ConfiguracaoBarra
+import br.edu.ifba.gestaorural.ui.componentes.LocalBarrasSuperiores
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.configuracoes.TelaConfiguracoes
@@ -90,12 +98,26 @@ private fun EstruturaApp(
         { texto -> escopo.launch { snackbar.showSnackbar(texto) } }
     }
 
-    CompositionLocalProvider(LocalMostrarMensagem provides mostrarMensagem) {
+    // Título e ação que cada tela pede para a barra superior (ex.: nome da cultura, Excluir).
+    val barras = remember { mutableStateMapOf<String, ConfiguracaoBarra>() }
+    val configuracao = entradaAtual?.id?.let { barras[it] }
+    val cores = MaterialTheme.colorScheme
+
+    CompositionLocalProvider(
+        LocalMostrarMensagem provides mostrarMensagem,
+        LocalBarrasSuperiores provides barras,
+    ) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
-                CenterAlignedTopAppBar(
-                    title = { Text(stringResource(tituloDaTela(entradaAtual, itemAtual))) },
+                TopAppBar(
+                    title = {
+                        Text(
+                            configuracao?.titulo ?: stringResource(tituloDaTela(entradaAtual, itemAtual)),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     navigationIcon = {
                         if (mostrarVoltar) {
                             IconButton(onClick = { navController.navigateUp() }) {
@@ -104,6 +126,11 @@ private fun EstruturaApp(
                         }
                     },
                     actions = {
+                        configuracao?.acao?.let { acao ->
+                            IconButton(onClick = acao.aoClicar) {
+                                Icon(painterResource(acao.icone), acao.descricao)
+                            }
+                        }
                         if (ehAba) {
                             IconButton(onClick = { navController.navigate(Rotas.CONFIGURACOES) }) {
                                 Icon(
@@ -113,11 +140,12 @@ private fun EstruturaApp(
                             }
                         }
                     },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = cores.surface),
                 )
             },
             bottomBar = {
                 if (ehAba) {
-                    NavigationBar {
+                    NavigationBar(containerColor = cores.surfaceContainerLow, tonalElevation = 0.dp) {
                         ItemBarraInferior.entries.forEach { item ->
                             NavigationBarItem(
                                 selected = item == itemAtual,
@@ -132,6 +160,13 @@ private fun EstruturaApp(
                                         softWrap = false,
                                     )
                                 },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = cores.primaryContainer,
+                                    selectedIconColor = cores.onPrimaryContainer,
+                                    selectedTextColor = cores.onSurface,
+                                    unselectedIconColor = cores.onSurfaceVariant,
+                                    unselectedTextColor = cores.onSurfaceVariant,
+                                ),
                             )
                         }
                     }
@@ -141,7 +176,9 @@ private fun EstruturaApp(
             NavHost(
                 navController = navController,
                 startDestination = destinoInicial,
-                modifier = Modifier.padding(espacamento),
+                modifier = Modifier
+                    .padding(espacamento)
+                    .consumeWindowInsets(espacamento),
             ) {
                 composable(Rotas.PRIMEIRO_ACESSO) {
                     TelaPrimeiroAcesso(aoConcluir = {
@@ -167,7 +204,10 @@ private fun EstruturaApp(
                         },
                     ),
                 ) {
-                    TelaLancamento(aoConcluir = { navController.navigateUp() })
+                    TelaLancamento(
+                        aoConcluir = { navController.navigateUp() },
+                        aoCadastrarCultura = { navController.navigate(Rotas.culturaFormulario()) },
+                    )
                 }
                 composable(Rotas.CULTURAS) {
                     TelaCulturas(

@@ -3,7 +3,6 @@ package br.edu.ifba.gestaorural.ui.culturas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,9 +34,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.repository.ItemLancamento
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
+import br.edu.ifba.gestaorural.ui.componentes.AcaoBarra
 import br.edu.ifba.gestaorural.ui.componentes.BotaoAdicionar
 import br.edu.ifba.gestaorural.ui.componentes.BotaoComIcone
 import br.edu.ifba.gestaorural.ui.componentes.ColetarMensagens
+import br.edu.ifba.gestaorural.ui.componentes.ConfigurarBarraSuperior
+import br.edu.ifba.gestaorural.ui.componentes.Espaco
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
 import br.edu.ifba.gestaorural.ui.componentes.DialogoUnidade
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
@@ -88,14 +90,18 @@ fun TelaCulturaDetalhe(
     val cultura = detalhe.resumo.cultura
     val unidadeArea = estado.propriedade?.unidadeAreaPreferida
 
+    ConfigurarBarraSuperior(
+        titulo = cultura.nome,
+        acao = AcaoBarra(R.drawable.ic_editar, stringResource(R.string.acao_editar)) { aoEditar(cultura.id) },
+    )
+
     Column(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(Espaco.medio),
+        verticalArrangement = Arrangement.spacedBy(Espaco.pequeno),
     ) {
-        Text(cultura.nome, style = MaterialTheme.typography.headlineMedium)
         if (!cultura.ativa) {
             Text(
                 stringResource(R.string.cultura_inativa_explicacao),
@@ -105,7 +111,7 @@ fun TelaCulturaDetalhe(
         }
 
         Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(horizontal = Espaco.medio, vertical = 10.dp)) {
                 LinhaInformacao(
                     stringResource(R.string.cultura_producao_mes_rotulo),
                     textoQuantidade(detalhe.resumo.producao, detalhe.resumo.unidadePadrao),
@@ -128,18 +134,11 @@ fun TelaCulturaDetalhe(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BotaoComIcone(
-                texto = stringResource(R.string.acao_editar),
-                icone = R.drawable.ic_editar,
-                aoClicar = { aoEditar(cultura.id) },
-            )
-            BotaoComIcone(
-                texto = stringResource(if (cultura.ativa) R.string.cultura_inativar else R.string.cultura_reativar),
-                icone = R.drawable.ic_culturas,
-                aoClicar = vm::alternarAtiva,
-            )
-        }
+        BotaoComIcone(
+            texto = stringResource(if (cultura.ativa) R.string.cultura_inativar else R.string.cultura_reativar),
+            icone = R.drawable.ic_culturas,
+            aoClicar = vm::alternarAtiva,
+        )
 
         SecaoLancamentos(
             titulo = stringResource(R.string.cultura_ultimas_colheitas),
@@ -167,11 +166,11 @@ fun TelaCulturaDetalhe(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (detalhe.unidadesProprias.isEmpty()) {
-            EstadoVazio(stringResource(R.string.cultura_unidades_proprias_vazio))
+            EstadoVazio(stringResource(R.string.cultura_unidades_proprias_vazio), icone = R.drawable.ic_outros)
         } else {
             Card(Modifier.fillMaxWidth()) {
                 detalhe.unidadesProprias.forEachIndexed { indice, unidade ->
-                    if (indice > 0) HorizontalDivider()
+                    if (indice > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ListItem(
                         headlineContent = { Text(unidade.nome) },
                         supportingContent = { Text(textoEquivalencia(unidade)) },
@@ -238,7 +237,7 @@ private fun SecaoLancamentos(
     } else {
         Card(Modifier.fillMaxWidth()) {
             itens.forEachIndexed { indice, item ->
-                if (indice > 0) HorizontalDivider()
+                if (indice > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 LinhaLancamento(item, mostrarCultura = false) { aoAbrir(item.tipo, item.id) }
             }
         }

@@ -39,6 +39,7 @@ import br.edu.ifba.gestaorural.ui.componentes.TituloSecao
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
 import br.edu.ifba.gestaorural.ui.componentes.icone
 import br.edu.ifba.gestaorural.ui.componentes.rotulo
+import br.edu.ifba.gestaorural.ui.theme.CoresApp
 import br.edu.ifba.gestaorural.util.FormatacaoData
 import br.edu.ifba.gestaorural.util.FormatacaoMoeda
 import br.edu.ifba.gestaorural.util.FormatacaoQuantidade
@@ -116,7 +117,7 @@ fun TelaRelatorios(
 
         item { TituloSecao(stringResource(R.string.relatorio_por_cultura), Modifier.padding(top = 8.dp)) }
         if (relatorio.culturas.isEmpty()) {
-            item { EstadoVazio(stringResource(R.string.relatorio_sem_culturas)) }
+            item { EstadoVazio(stringResource(R.string.relatorio_sem_culturas), icone = R.drawable.ic_relatorios) }
         }
         items(relatorio.culturas, key = { it.culturaId }) { CartaoCultura(it) }
     }
@@ -127,7 +128,7 @@ private fun CartaoPropriedade(r: RelatorioPropriedade) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinhaValor(stringResource(R.string.relatorio_receita_total), FormatacaoMoeda.formatarCentavos(r.receitaCentavos))
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
             Text(stringResource(R.string.relatorio_gastos_por_categoria), style = MaterialTheme.typography.titleMedium)
             if (r.gastosPorCategoria.isEmpty()) {
@@ -141,12 +142,12 @@ private fun CartaoPropriedade(r: RelatorioPropriedade) {
                     Text(FormatacaoMoeda.formatarCentavos(valor), style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
             LinhaValor(stringResource(R.string.relatorio_gastos_diretos_culturas), FormatacaoMoeda.formatarCentavos(r.gastosDiretosCentavos))
             LinhaValor(stringResource(R.string.relatorio_gastos_gerais), FormatacaoMoeda.formatarCentavos(r.gastosGeraisCentavos))
             LinhaValor(stringResource(R.string.relatorio_gasto_total), FormatacaoMoeda.formatarCentavos(r.gastoTotalCentavos))
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
             LinhaValor(
                 stringResource(R.string.relatorio_resultado),
                 FormatacaoMoeda.formatarCentavos(r.resultadoCentavos),
@@ -161,7 +162,7 @@ private fun CartaoPropriedade(r: RelatorioPropriedade) {
 private fun CartaoCultura(r: RelatorioCultura) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(r.nome, style = MaterialTheme.typography.titleLarge)
+            Text(r.nome, style = MaterialTheme.typography.titleMedium)
             if (!r.ativa) {
                 Text(stringResource(R.string.cultura_inativa), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
             }
@@ -184,7 +185,7 @@ private fun CartaoCultura(r: RelatorioCultura) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (r.produtividade == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
-            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
             LinhaValor(stringResource(R.string.relatorio_receita), FormatacaoMoeda.formatarCentavos(r.receitaCentavos))
             LinhaValor(stringResource(R.string.relatorio_gastos_diretos), FormatacaoMoeda.formatarCentavos(r.gastosDiretosCentavos))
@@ -223,8 +224,8 @@ private fun LinhaValor(rotulo: String, valor: String, cor: Color = Color.Unspeci
 
 @Composable
 private fun corResultado(centavos: Long): Color = when {
-    centavos > 0 -> MaterialTheme.colorScheme.primary
-    centavos < 0 -> MaterialTheme.colorScheme.error
+    centavos > 0 -> CoresApp.atual.positivo
+    centavos < 0 -> CoresApp.atual.negativo
     else -> Color.Unspecified
 }
 

@@ -1,10 +1,7 @@
 package br.edu.ifba.gestaorural.ui.culturas
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,10 +15,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.local.entity.Area
 import br.edu.ifba.gestaorural.domain.model.TipoMedida
-import br.edu.ifba.gestaorural.ui.componentes.BotaoPrincipal
+import br.edu.ifba.gestaorural.ui.componentes.LayoutFormulario
 import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
-import br.edu.ifba.gestaorural.ui.componentes.EspacoFormulario
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
 import br.edu.ifba.gestaorural.ui.componentes.OpcoesGrandes
 import br.edu.ifba.gestaorural.ui.componentes.Seletor
@@ -58,13 +54,7 @@ fun TelaCulturaFormulario(
         return
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = EspacoFormulario,
-    ) {
+    LayoutFormulario(textoBotao = stringResource(R.string.acao_salvar), aoConfirmar = { vm.salvar() }) {
         CampoTexto(
             valor = vm.nome,
             aoMudar = vm::aoMudarNome,
@@ -121,7 +111,6 @@ fun TelaCulturaFormulario(
         vm.erroGeral?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
         }
-        BotaoPrincipal(texto = stringResource(R.string.acao_salvar), aoClicar = { vm.salvar() })
     }
 
     vm.confirmarRemocao?.let { quantidade ->

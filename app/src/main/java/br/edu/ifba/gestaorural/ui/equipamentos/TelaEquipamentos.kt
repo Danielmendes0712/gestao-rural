@@ -30,6 +30,9 @@ import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.local.entity.Equipamento
 import br.edu.ifba.gestaorural.domain.calculo.Indicadores
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
+import br.edu.ifba.gestaorural.ui.theme.CoresApp
+import br.edu.ifba.gestaorural.ui.componentes.IconeCircular
+import br.edu.ifba.gestaorural.ui.componentes.Espaco
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
 import br.edu.ifba.gestaorural.ui.componentes.textoPrazoManutencao
@@ -56,7 +59,7 @@ fun TelaEquipamentos(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (estado.equipamentos.isEmpty()) {
-                item { EstadoVazio(stringResource(R.string.equipamentos_vazio)) }
+                item { EstadoVazio(stringResource(R.string.equipamentos_vazio), icone = R.drawable.ic_equipamentos) }
             }
             items(estado.equipamentos, key = { it.id }) { equipamento ->
                 CartaoEquipamento(equipamento) { aoAbrirEquipamento(equipamento.id) }
@@ -79,33 +82,46 @@ private fun CartaoEquipamento(equipamento: Equipamento, aoClicar: () -> Unit) {
     val proxima = equipamento.proximaManutencao
     val urgente = Indicadores.manutencaoProxima(proxima, hoje)
     Card(onClick = aoClicar, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(equipamento.nome, style = MaterialTheme.typography.titleLarge)
-            if (equipamento.tipo.isNotBlank()) {
-                Text(equipamento.tipo, style = MaterialTheme.typography.bodyLarge)
-            }
-            if (proxima != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (urgente) {
-                        Icon(
-                            painterResource(R.drawable.ic_aviso),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.size(6.dp))
-                    }
+        Row(Modifier.padding(Espaco.medio), verticalAlignment = Alignment.CenterVertically) {
+            IconeCircular(R.drawable.ic_equipamentos)
+            Spacer(Modifier.size(Espaco.medio))
+            Column(Modifier.weight(1f)) {
+                Text(equipamento.nome, style = MaterialTheme.typography.titleMedium)
+                if (equipamento.tipo.isNotBlank()) {
                     Text(
-                        stringResource(
-                            R.string.equipamento_manutencao_lista,
-                            textoPrazoManutencao(Indicadores.diasParaManutencao(proxima, hoje)),
-                            FormatacaoData.formatar(proxima),
-                        ),
+                        equipamento.tipo,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (urgente) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (proxima != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (urgente) {
+                            Icon(
+                                painterResource(R.drawable.ic_aviso),
+                                contentDescription = null,
+                                tint = CoresApp.atual.aviso,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.size(4.dp))
+                        }
+                        Text(
+                            stringResource(
+                                R.string.equipamento_manutencao_lista,
+                                textoPrazoManutencao(Indicadores.diasParaManutencao(proxima, hoje)),
+                                FormatacaoData.formatar(proxima),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (urgente) CoresApp.atual.aviso else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
+            Icon(
+                painterResource(R.drawable.ic_seta_direita),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
