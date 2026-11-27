@@ -134,7 +134,7 @@ Resultado da execução em 27/11/2026 (versão 1.0.0), com os testes instrumenta
 
 | Tipo | Classes | Testes | Resultado |
 |---|---|---|---|
-| Unitários (`app/src/test`) | 14 | 62 | 62 passaram |
+| Unitários (`app/src/test`) | 12 | 62 | 62 passaram |
 | Instrumentados (`app/src/androidTest`) | 10 | 42 | 42 passaram |
 
 Critérios de aceite (seção 10 da especificação):

@@ -11,3 +11,6 @@
 .kotlin/
 *.apk
 *.aab
+
+# Documentos do TCC (texto, versões e diagramas): mantidos fora do repositório do código
+/Arquivos_documentos_tcc/
