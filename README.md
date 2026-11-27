@@ -4,7 +4,7 @@ Aplicativo Android de gestão produtiva e financeira para agricultores familiare
 
 O aplicativo permite que o produtor saiba **quanto produz, quanto gasta e quanto lucra**, por cultura e no total. Ele funciona **sem internet**: não declara a permissão `INTERNET`, e nenhum dado sai do aparelho.
 
-A especificação completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md).
+A especificação completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md). As boas práticas de código, testes, validação de resultados e uso de fontes ficam em [CLAUDE.md](CLAUDE.md).
 
 ## Tecnologias e versões
 
