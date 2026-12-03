@@ -145,4 +145,8 @@ object Indicadores {
     fun manutencaoProxima(proximaManutencao: LocalDate?, hoje: LocalDate): Boolean =
         proximaManutencao != null &&
             !proximaManutencao.isAfter(hoje.plusDays(DIAS_AVISO_MANUTENCAO))
+
+    /** Verdadeiro se alguma data já passou; a de hoje ainda não conta como atrasada. */
+    fun algumaManutencaoAtrasada(datas: List<LocalDate?>, hoje: LocalDate): Boolean =
+        datas.any { it != null && it.isBefore(hoje) }
 }

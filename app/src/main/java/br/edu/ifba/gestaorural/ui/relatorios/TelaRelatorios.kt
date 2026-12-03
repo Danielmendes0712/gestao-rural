@@ -1,8 +1,8 @@
 package br.edu.ifba.gestaorural.ui.relatorios
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -62,10 +61,8 @@ fun TelaRelatorios(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            // Quebra em linhas em vez de rolar para o lado: assim nenhuma opção fica escondida.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FiltroPeriodo.entries.forEach { filtro ->
                     FilterChip(
                         selected = filtro == estado.filtro,
@@ -177,9 +174,8 @@ private fun CartaoCultura(r: RelatorioCultura) {
                 r.produtividade?.let {
                     stringResource(
                         R.string.relatorio_produtividade_valor,
-                        FormatacaoQuantidade.formatar(it.porTarefa, casasDecimais = 1),
-                        r.unidadePadraoNome,
-                        FormatacaoQuantidade.formatar(it.porHectare, casasDecimais = 1),
+                        FormatacaoQuantidade.formatarComUnidade(it.porTarefa, r.unidadePadraoNome, casasDecimais = 1),
+                        FormatacaoQuantidade.formatarComUnidade(it.porHectare, r.unidadePadraoNome, casasDecimais = 1),
                     )
                 } ?: stringResource(R.string.relatorio_sem_area),
                 style = MaterialTheme.typography.bodyLarge,
@@ -229,4 +225,4 @@ private fun corResultado(centavos: Long): Color = when {
     else -> Color.Unspecified
 }
 
-private fun quantidade(valor: Double, unidade: String) = "${FormatacaoQuantidade.formatar(valor)} $unidade"
+private fun quantidade(valor: Double, unidade: String) = FormatacaoQuantidade.formatarComUnidade(valor, unidade)

@@ -77,9 +77,9 @@ fun textoEquivalencia(unidade: UnidadeMedida): String {
     }
 }
 
-/** Ex.: "200 maço". */
+/** Ex.: "200 maços". */
 fun textoQuantidade(valor: Double, unidade: UnidadeMedida?): String =
-    listOfNotNull(FormatacaoQuantidade.formatar(valor), unidade?.nome).joinToString(" ")
+    FormatacaoQuantidade.formatarComUnidade(valor, unidade?.nome)
 
 @StringRes
 fun TipoLancamento.rotulo(): Int = when (this) {

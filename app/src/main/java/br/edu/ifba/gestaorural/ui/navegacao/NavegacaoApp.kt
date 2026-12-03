@@ -10,8 +10,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -46,6 +48,7 @@ import br.edu.ifba.gestaorural.domain.model.TipoLancamento
 import br.edu.ifba.gestaorural.ui.componentes.ConfiguracaoBarra
 import br.edu.ifba.gestaorural.ui.componentes.LocalBarrasSuperiores
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
+import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagemComAcao
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.configuracoes.TelaConfiguracoes
 import br.edu.ifba.gestaorural.ui.configuracoes.TelaPrimeiroAcesso
@@ -97,6 +100,15 @@ private fun EstruturaApp(
     val mostrarMensagem: (String) -> Unit = remember {
         { texto -> escopo.launch { snackbar.showSnackbar(texto) } }
     }
+    val mostrarMensagemComAcao: (String, String, suspend () -> Unit) -> Unit = remember {
+        { texto, acao, aoAgir ->
+            escopo.launch {
+                // Duração longa: o padrão com botão seria indefinido e a mensagem nunca sairia sozinha.
+                val resultado = snackbar.showSnackbar(texto, acao, duration = SnackbarDuration.Long)
+                if (resultado == SnackbarResult.ActionPerformed) aoAgir()
+            }
+        }
+    }
 
     // Título e ação que cada tela pede para a barra superior (ex.: nome da cultura, Excluir).
     val barras = remember { mutableStateMapOf<String, ConfiguracaoBarra>() }
@@ -105,6 +117,7 @@ private fun EstruturaApp(
 
     CompositionLocalProvider(
         LocalMostrarMensagem provides mostrarMensagem,
+        LocalMostrarMensagemComAcao provides mostrarMensagemComAcao,
         LocalBarrasSuperiores provides barras,
     ) {
         Scaffold(
@@ -192,6 +205,7 @@ private fun EstruturaApp(
                         aoRegistrar = { navController.navigate(Rotas.lancamento(it)) },
                         aoAbrirLancamento = { tipo, id -> navController.navigate(Rotas.lancamento(tipo, id)) },
                         aoAbrirEquipamento = { navController.navigate(Rotas.equipamentoDetalhe(it)) },
+                        aoCadastrarCultura = { navController.navigate(Rotas.culturaFormulario()) },
                     )
                 }
                 composable(

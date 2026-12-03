@@ -29,9 +29,7 @@ fun LinhaLancamento(
     mostrarData: Boolean = true,
     aoClicar: () -> Unit,
 ) {
-    val quantidade = item.quantidade?.let {
-        listOfNotNull(FormatacaoQuantidade.formatar(it), item.unidadeNome).joinToString(" ")
-    }
+    val quantidade = item.quantidade?.let { FormatacaoQuantidade.formatarComUnidade(it, item.unidadeNome) }
 
     val titulo = when (item.tipo) {
         TipoLancamento.GASTO -> {

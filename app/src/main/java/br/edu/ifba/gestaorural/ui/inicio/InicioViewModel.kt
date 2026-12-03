@@ -3,6 +3,7 @@ package br.edu.ifba.gestaorural.ui.inicio
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.edu.ifba.gestaorural.data.local.entity.Equipamento
+import br.edu.ifba.gestaorural.data.repository.CulturaRepository
 import br.edu.ifba.gestaorural.data.repository.EquipamentoRepository
 import br.edu.ifba.gestaorural.data.repository.ItemLancamento
 import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
@@ -28,12 +29,15 @@ data class EstadoInicio(
     val podeAvancar: Boolean = false,
     /** Equipamentos com manutenção nos próximos 7 dias ou atrasada (RF09). */
     val manutencoes: List<Equipamento> = emptyList(),
+    /** Sem nenhuma cultura, o Início mostra os primeiros passos. */
+    val primeiroUso: Boolean = false,
 )
 
 /** Tela inicial: resumo do mês escolhido e lançamentos do mês (seção 8.2). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class InicioViewModel(
     propriedadeRepository: PropriedadeRepository,
+    private val culturaRepository: CulturaRepository,
     private val lancamentoRepository: LancamentoRepository,
     private val equipamentoRepository: EquipamentoRepository,
 ) : ViewModel() {
@@ -49,7 +53,8 @@ class InicioViewModel(
                 lancamentoRepository.observarResumo(periodo),
                 lancamentoRepository.observarLancamentos(propriedadeId, periodo),
                 equipamentoRepository.observarManutencaoProxima(LocalDate.now()),
-            ) { resumo, lancamentos, manutencoes ->
+                culturaRepository.observarPossuiCulturas(propriedadeId),
+            ) { resumo, lancamentos, manutencoes, possuiCulturas ->
                 EstadoInicio(
                     carregando = false,
                     mes = periodo,
@@ -57,6 +62,7 @@ class InicioViewModel(
                     lancamentos = lancamentos,
                     podeAvancar = periodo.inicio.isBefore(Periodo.mesDe(LocalDate.now()).inicio),
                     manutencoes = manutencoes,
+                    primeiroUso = !possuiCulturas,
                 )
             }
         }

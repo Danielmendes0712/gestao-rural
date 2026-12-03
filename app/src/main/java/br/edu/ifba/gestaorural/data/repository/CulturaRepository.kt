@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /** Cultura com os dados que as telas exibem. */
 data class CulturaResumo(
@@ -62,6 +63,10 @@ class CulturaRepository(private val banco: AppDatabase) {
             lista.map { montarResumo(it, unidadesPorId, areasPorId, colheitas, periodo) }
         }
     }
+
+    /** Verdadeiro quando a propriedade já tem alguma cultura, ativa ou inativa. */
+    fun observarPossuiCulturas(propriedadeId: Long): Flow<Boolean> =
+        culturaDao.observarTodas(propriedadeId).map { it.isNotEmpty() }
 
     fun observarDetalhe(id: Long, periodo: Periodo): Flow<CulturaDetalhe?> =
         culturaDao.observarPorId(id).flatMapLatest { cultura ->

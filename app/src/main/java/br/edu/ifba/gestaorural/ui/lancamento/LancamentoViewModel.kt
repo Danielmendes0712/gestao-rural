@@ -12,6 +12,7 @@ import br.edu.ifba.gestaorural.data.local.entity.Cultura
 import br.edu.ifba.gestaorural.data.local.entity.Equipamento
 import br.edu.ifba.gestaorural.data.local.entity.UnidadeMedida
 import br.edu.ifba.gestaorural.data.repository.CulturaRepository
+import br.edu.ifba.gestaorural.data.repository.LancamentoApagado
 import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.ResultadoOperacao
@@ -89,6 +90,10 @@ class LancamentoViewModel(
         private set
     /** Mensagem a mostrar ao concluir (salvar ou excluir); não nulo = voltar. */
     @get:StringRes var concluido by mutableStateOf<Int?>(null)
+        private set
+
+    /** Preenchido quando a conclusão foi uma exclusão: a mensagem ganha o botão "Desfazer". */
+    var apagado by mutableStateOf<LancamentoApagado?>(null)
         private set
 
     private var propriedadeId = 0L
@@ -270,6 +275,13 @@ class LancamentoViewModel(
         confirmarExclusao = true
     }
 
+    /**
+     * Desfaz a exclusão. É chamada depois que esta tela já fechou, por isso não usa o viewModelScope
+     * (cancelado ao sair) e roda no escopo de quem mostrou a mensagem.
+     */
+    suspend fun desfazerExclusao(): ResultadoOperacao =
+        apagado?.let { lancamentoRepository.restaurar(it) } ?: ResultadoOperacao.NaoEncontrado
+
     fun cancelarExclusao() {
         confirmarExclusao = false
     }
@@ -277,7 +289,7 @@ class LancamentoViewModel(
     fun excluir() {
         confirmarExclusao = false
         viewModelScope.launch {
-            lancamentoRepository.excluir(tipo, id)
+            apagado = lancamentoRepository.excluirGuardando(tipo, id)
             concluido = R.string.msg_lancamento_excluido
         }
     }

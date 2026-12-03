@@ -127,15 +127,16 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | 5 | Equipamentos e aviso de manutenção | Concluída (52 unitários e 40 instrumentados passando) |
 | 6 | Relatórios e testes finais | Concluída (62 unitários e 42 instrumentados passando) |
 | 7 | Revisão de usabilidade, redesign (tema claro/escuro) e APK de teste | Concluída (62 unitários e 42 instrumentados passando) |
+| 8 | Correção dos problemas da avaliação heurística: unidade no plural ("200 maços"), aviso "Manutenção atrasada", Desfazer na exclusão de lançamentos, opções de período sempre visíveis nos Relatórios e cartão de primeiros passos no Início | Concluída (77 unitários e 49 instrumentados passando) |
 
 ## Testes e critérios de aceite
 
-Resultado da execução em 27/11/2026 (versão 1.0.0), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
+Resultado da execução em 03/12/2026 (versão 1.0.0 com as correções da etapa 8), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
 
 | Tipo | Classes | Testes | Resultado |
 |---|---|---|---|
-| Unitários (`app/src/test`) | 12 | 62 | 62 passaram |
-| Instrumentados (`app/src/androidTest`) | 10 | 42 | 42 passaram |
+| Unitários (`app/src/test`) | 12 | 77 | 77 passaram |
+| Instrumentados (`app/src/androidTest`) | 10 | 49 | 49 passaram |
 
 Critérios de aceite (seção 10 da especificação):
 

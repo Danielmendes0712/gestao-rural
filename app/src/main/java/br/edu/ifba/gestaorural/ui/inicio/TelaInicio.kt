@@ -38,6 +38,7 @@ import br.edu.ifba.gestaorural.data.repository.ItemLancamento
 import br.edu.ifba.gestaorural.domain.calculo.Indicadores
 import br.edu.ifba.gestaorural.domain.model.ResumoFinanceiro
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
+import br.edu.ifba.gestaorural.ui.componentes.BotaoPrincipal
 import br.edu.ifba.gestaorural.ui.componentes.Espaco
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
 import br.edu.ifba.gestaorural.ui.componentes.LinhaLancamento
@@ -57,9 +58,15 @@ fun TelaInicio(
     aoRegistrar: (TipoLancamento) -> Unit,
     aoAbrirLancamento: (TipoLancamento, Long) -> Unit,
     aoAbrirEquipamento: (Long) -> Unit,
+    aoCadastrarCultura: () -> Unit,
     vm: InicioViewModel = viewModel(
         factory = fabricaViewModel {
-            InicioViewModel(it.propriedadeRepository, it.lancamentoRepository, it.equipamentoRepository)
+            InicioViewModel(
+                it.propriedadeRepository,
+                it.culturaRepository,
+                it.lancamentoRepository,
+                it.equipamentoRepository,
+            )
         }
     ),
 ) {
@@ -76,6 +83,9 @@ fun TelaInicio(
     ) {
         if (estado.manutencoes.isNotEmpty()) {
             item { AvisoManutencao(estado.manutencoes, aoAbrirEquipamento) }
+        }
+        if (estado.primeiroUso) {
+            item { CartaoPrimeirosPassos(aoCadastrarCultura) }
         }
         item {
             SeletorMes(
@@ -102,6 +112,22 @@ fun TelaInicio(
         }
         grupos.forEach { (data, itens) ->
             item(key = data.toString()) { GrupoDoDia(data, itens, aoAbrirLancamento) }
+        }
+    }
+}
+
+/** Guia de primeiro uso: some sozinho quando a primeira cultura é cadastrada. */
+@Composable
+private fun CartaoPrimeirosPassos(aoCadastrarCultura: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Espaco.medio), verticalArrangement = Arrangement.spacedBy(Espaco.pequeno)) {
+            Text(stringResource(R.string.inicio_primeiros_passos), style = MaterialTheme.typography.titleMedium)
+            listOf(
+                R.string.inicio_passo_culturas,
+                R.string.inicio_passo_registrar,
+                R.string.inicio_passo_relatorios,
+            ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
+            BotaoPrincipal(stringResource(R.string.inicio_cadastrar_cultura), aoCadastrarCultura)
         }
     }
 }
@@ -239,7 +265,14 @@ private fun AvisoManutencao(equipamentos: List<Equipamento>, aoAbrir: (Long) -> 
             ) {
                 Icon(painterResource(R.drawable.ic_aviso), contentDescription = null, tint = significado.aviso)
                 Spacer(Modifier.size(Espaco.pequeno))
-                Text(stringResource(R.string.manutencao_aviso_titulo), style = MaterialTheme.typography.titleMedium)
+                // O título considera todos os avisos, não só os visíveis, para não esconder um atraso.
+                val atrasada = Indicadores.algumaManutencaoAtrasada(equipamentos.map { it.proximaManutencao }, hoje)
+                Text(
+                    stringResource(
+                        if (atrasada) R.string.manutencao_aviso_titulo_atrasada else R.string.manutencao_aviso_titulo
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             visiveis.forEach { equipamento ->
                 val data = equipamento.proximaManutencao ?: return@forEach

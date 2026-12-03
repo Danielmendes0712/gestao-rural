@@ -1,5 +1,6 @@
 package br.edu.ifba.gestaorural.data.repository
 
+import android.database.sqlite.SQLiteConstraintException
 import br.edu.ifba.gestaorural.data.local.AppDatabase
 import br.edu.ifba.gestaorural.data.local.entity.Colheita
 import br.edu.ifba.gestaorural.data.local.entity.Cultura
@@ -19,6 +20,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
+
+/** Lançamento apagado, guardado para que o produtor possa desfazer a exclusão. */
+sealed interface LancamentoApagado {
+    data class DeColheita(val colheita: Colheita) : LancamentoApagado
+    data class DeVenda(val venda: Venda) : LancamentoApagado
+    data class DeGasto(val gasto: Gasto) : LancamentoApagado
+}
 
 /** Um lançamento pronto para ser exibido em listas (Início e detalhe da cultura). */
 data class ItemLancamento(
@@ -163,13 +171,32 @@ class LancamentoRepository(banco: AppDatabase) {
         return gravar(id, { gastoDao.inserir(gasto) }, { gastoDao.atualizar(gasto) })
     }
 
-    suspend fun excluir(tipo: TipoLancamento, id: Long): ResultadoOperacao {
-        when (tipo) {
-            TipoLancamento.COLHEITA -> colheitaDao.buscarPorId(id)?.let { colheitaDao.excluir(it) }
-            TipoLancamento.VENDA -> vendaDao.buscarPorId(id)?.let { vendaDao.excluir(it) }
-            TipoLancamento.GASTO -> gastoDao.buscarPorId(id)?.let { gastoDao.excluir(it) }
-        } ?: return ResultadoOperacao.NaoEncontrado
-        return ResultadoOperacao.Sucesso(id)
+    suspend fun excluir(tipo: TipoLancamento, id: Long): ResultadoOperacao =
+        if (excluirGuardando(tipo, id) == null) ResultadoOperacao.NaoEncontrado else ResultadoOperacao.Sucesso(id)
+
+    /** Exclui e devolve o registro apagado, para o "Desfazer". Nulo se não existir. */
+    suspend fun excluirGuardando(tipo: TipoLancamento, id: Long): LancamentoApagado? = when (tipo) {
+        TipoLancamento.COLHEITA -> colheitaDao.buscarPorId(id)?.also { colheitaDao.excluir(it) }
+            ?.let { LancamentoApagado.DeColheita(it) }
+        TipoLancamento.VENDA -> vendaDao.buscarPorId(id)?.also { vendaDao.excluir(it) }
+            ?.let { LancamentoApagado.DeVenda(it) }
+        TipoLancamento.GASTO -> gastoDao.buscarPorId(id)?.also { gastoDao.excluir(it) }
+            ?.let { LancamentoApagado.DeGasto(it) }
+    }
+
+    /**
+     * Grava de volta um lançamento apagado, com o mesmo id.
+     * Falha (EmUso) se a cultura ou o equipamento dele foi excluído nesse meio-tempo.
+     */
+    suspend fun restaurar(apagado: LancamentoApagado): ResultadoOperacao = try {
+        val id = when (apagado) {
+            is LancamentoApagado.DeColheita -> colheitaDao.inserir(apagado.colheita)
+            is LancamentoApagado.DeVenda -> vendaDao.inserir(apagado.venda)
+            is LancamentoApagado.DeGasto -> gastoDao.inserir(apagado.gasto)
+        }
+        ResultadoOperacao.Sucesso(id)
+    } catch (e: SQLiteConstraintException) {
+        ResultadoOperacao.EmUso
     }
 
     // --- Auxiliares ---

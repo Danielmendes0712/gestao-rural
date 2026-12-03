@@ -20,4 +20,82 @@ class FormatacaoQuantidadeTest {
         assertEquals("200", FormatacaoQuantidade.formatar(200.0))
         assertEquals("459,14", FormatacaoQuantidade.formatar(459.13682))
     }
+
+    @Test
+    fun unidadeFicaNoPluralAcimaDeUm() {
+        assertEquals("80 maços", FormatacaoQuantidade.formatarComUnidade(80.0, "maço"))
+        assertEquals("200 maços", FormatacaoQuantidade.formatarComUnidade(200.0, "maço"))
+        assertEquals("2 dúzias", FormatacaoQuantidade.formatarComUnidade(2.0, "dúzia"))
+    }
+
+    @Test
+    fun unidadeFicaNoSingularDeUmAteMenosDeDois() {
+        assertEquals("1 maço", FormatacaoQuantidade.formatarComUnidade(1.0, "maço"))
+        assertEquals("1,5 quilo (kg)", FormatacaoQuantidade.formatarComUnidade(1.5, "quilo (kg)"))
+        assertEquals("1,99 saca (60 kg)", FormatacaoQuantidade.formatarComUnidade(1.99, "saca (60 kg)"))
+    }
+
+    @Test
+    fun zeroEFracaoMenorQueUmFicamNoPlural() {
+        assertEquals("0 maços", FormatacaoQuantidade.formatarComUnidade(0.0, "maço"))
+        assertEquals("0,5 quilos (kg)", FormatacaoQuantidade.formatarComUnidade(0.5, "quilo (kg)"))
+    }
+
+    @Test
+    fun valorArredondadoParaDoisUsaPlural() {
+        assertEquals("2 maços", FormatacaoQuantidade.formatarComUnidade(1.999, "maço"))
+    }
+
+    @Test
+    fun valorNegativoSegueAMesmaRegra() {
+        assertEquals("-1 maço", FormatacaoQuantidade.formatarComUnidade(-1.0, "maço"))
+        assertEquals("-3 maços", FormatacaoQuantidade.formatarComUnidade(-3.0, "maço"))
+    }
+
+    @Test
+    fun semUnidadeMostraSoONumero() {
+        assertEquals("12", FormatacaoQuantidade.formatarComUnidade(12.0, null))
+    }
+
+    @Test
+    fun todasAsUnidadesIniciaisTemPluralCorreto() {
+        val esperado = mapOf(
+            "grama" to "gramas",
+            "quilo (kg)" to "quilos (kg)",
+            "arroba" to "arrobas",
+            "saca (60 kg)" to "sacas (60 kg)",
+            "tonelada" to "toneladas",
+            "unidade" to "unidades",
+            "dúzia" to "dúzias",
+            "cento" to "centos",
+            "maço" to "maços",
+        )
+        esperado.forEach { (singular, plural) -> assertEquals(plural, FormatacaoQuantidade.pluralizar(singular)) }
+    }
+
+    @Test
+    fun pluralMudaSoAPrimeiraPalavra() {
+        assertEquals("sacos de 20 kg", FormatacaoQuantidade.pluralizar("saco de 20 kg"))
+        assertEquals("caixas(20)", FormatacaoQuantidade.pluralizar("caixa(20)"))
+    }
+
+    @Test
+    fun pluralSegueATerminacaoDaPalavra() {
+        assertEquals("litros", FormatacaoQuantidade.pluralizar("litro"))
+        assertEquals("colheres", FormatacaoQuantidade.pluralizar("colher"))
+        assertEquals("bandejões", FormatacaoQuantidade.pluralizar("bandejão"))
+        assertEquals("bons", FormatacaoQuantidade.pluralizar("bom"))
+        assertEquals("barris", FormatacaoQuantidade.pluralizar("barril"))
+        assertEquals("jornais", FormatacaoQuantidade.pluralizar("jornal"))
+        assertEquals("Maços", FormatacaoQuantidade.pluralizar("Maço"))
+        assertEquals("CAIXAS", FormatacaoQuantidade.pluralizar("CAIXA"))
+    }
+
+    @Test
+    fun siglasEPalavrasJaNoPluralNaoMudam() {
+        assertEquals("kg", FormatacaoQuantidade.pluralizar("kg"))
+        assertEquals("g", FormatacaoQuantidade.pluralizar("g"))
+        assertEquals("cachos", FormatacaoQuantidade.pluralizar("cachos"))
+        assertEquals("un", FormatacaoQuantidade.pluralizar("un"))
+    }
 }

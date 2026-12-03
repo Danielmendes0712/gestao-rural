@@ -143,4 +143,24 @@ class CulturaRepositoryTest : BancoEmMemoriaTeste() {
             Colheita(culturaId = culturaId, unidadeId = unidadeId, data = data, quantidade = quantidade, quantidadeBase = quantidadeBase)
         )
     }
+
+    @Test
+    fun propriedadeSemCulturasEstaNoPrimeiroUso() = runTest {
+        assertFalse(repositorio.observarPossuiCulturas(criarPropriedade()).first())
+    }
+
+    @Test
+    fun propriedadeComCulturaInativaJaPossuiCulturas() = runTest {
+        val propriedadeId = criarPropriedade()
+        val alface = criarCultura(propriedadeId)
+        assertTrue(repositorio.observarPossuiCulturas(propriedadeId).first())
+        repositorio.definirAtiva(alface, false)
+        assertTrue(repositorio.observarPossuiCulturas(propriedadeId).first())
+    }
+
+    @Test
+    fun culturaDeOutraPropriedadeNaoConta() = runTest {
+        criarCultura(criarPropriedade("Sítio A"))
+        assertFalse(repositorio.observarPossuiCulturas(criarPropriedade("Sítio B")).first())
+    }
 }

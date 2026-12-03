@@ -140,6 +140,31 @@ class IndicadoresTest {
         assertEquals(8L, Indicadores.diasParaManutencao(dia(1, 12), hoje)) // atravessa o mês
     }
 
+    @Test
+    fun manutencaoMarcadaParaHojeNaoEstaAtrasada() {
+        assertFalse(Indicadores.algumaManutencaoAtrasada(listOf(dia(23)), dia(23)))
+    }
+
+    @Test
+    fun manutencaoDeOntemEstaAtrasada() {
+        assertTrue(Indicadores.algumaManutencaoAtrasada(listOf(dia(22)), dia(23)))
+    }
+
+    @Test
+    fun umaAtrasadaEntreFuturasBastaParaOAviso() {
+        assertTrue(Indicadores.algumaManutencaoAtrasada(listOf(dia(26), dia(1), dia(30)), dia(23)))
+    }
+
+    @Test
+    fun manutencoesFuturasOuSemDataNaoEstaoAtrasadas() {
+        assertFalse(Indicadores.algumaManutencaoAtrasada(listOf(dia(26), null, dia(1, 12)), dia(23)))
+    }
+
+    @Test
+    fun listaVaziaNaoTemAtraso() {
+        assertFalse(Indicadores.algumaManutencaoAtrasada(emptyList(), dia(23)))
+    }
+
     // --- Cenário de exemplo da seção 10.1 ---
 
     @Test

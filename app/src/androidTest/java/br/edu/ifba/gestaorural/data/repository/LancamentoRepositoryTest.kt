@@ -94,6 +94,57 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
         assertEquals(ResultadoOperacao.NaoEncontrado, repositorio.excluir(TipoLancamento.GASTO, id))
     }
 
+    @Test
+    fun exclusaoDesfeitaDevolveOMesmoLancamentoEOResumo() = runTest {
+        val propriedadeId = criarPropriedade()
+        val alface = criarCultura(propriedadeId)
+        val id = (repositorio.salvarVenda(0, alface, unidadeGeral("maço").id, hoje, 150.0, 30_000) as ResultadoOperacao.Sucesso).id
+        val original = repositorio.buscarVenda(id)!!
+        val resumoAntes = repositorio.observarResumo(novembro).first()
+
+        val apagado = repositorio.excluirGuardando(TipoLancamento.VENDA, id)!!
+        assertNull(repositorio.buscarVenda(id))
+        assertEquals(ResumoFinanceiro(0, 0, 0), repositorio.observarResumo(novembro).first())
+
+        assertEquals(ResultadoOperacao.Sucesso(id), repositorio.restaurar(apagado))
+        assertEquals(original, repositorio.buscarVenda(id))
+        assertEquals(resumoAntes, repositorio.observarResumo(novembro).first())
+    }
+
+    @Test
+    fun colheitaEGastoTambemPodemSerRestaurados() = runTest {
+        val propriedadeId = criarPropriedade()
+        val alface = criarCultura(propriedadeId)
+        val colheita = (repositorio.salvarColheita(0, alface, unidadeGeral("maço").id, hoje, 200.0) as ResultadoOperacao.Sucesso).id
+        val gasto = (repositorio.salvarGasto(0, propriedadeId, null, null, hoje, CategoriaGasto.AGUA, null, 1_500) as ResultadoOperacao.Sucesso).id
+        val colheitaOriginal = repositorio.buscarColheita(colheita)
+        val gastoOriginal = repositorio.buscarGasto(gasto)
+
+        repositorio.restaurar(repositorio.excluirGuardando(TipoLancamento.COLHEITA, colheita)!!)
+        repositorio.restaurar(repositorio.excluirGuardando(TipoLancamento.GASTO, gasto)!!)
+
+        assertEquals(colheitaOriginal, repositorio.buscarColheita(colheita))
+        assertEquals(gastoOriginal, repositorio.buscarGasto(gasto))
+    }
+
+    @Test
+    fun excluirGuardandoLancamentoInexistenteDevolveNulo() = runTest {
+        assertNull(repositorio.excluirGuardando(TipoLancamento.COLHEITA, 999))
+    }
+
+    @Test
+    fun restaurarFalhaSeACulturaFoiExcluidaNoMeioTempo() = runTest {
+        val propriedadeId = criarPropriedade()
+        val alface = criarCultura(propriedadeId)
+        val id = (repositorio.salvarColheita(0, alface, unidadeGeral("maço").id, hoje, 10.0) as ResultadoOperacao.Sucesso).id
+        val apagado = repositorio.excluirGuardando(TipoLancamento.COLHEITA, id)!!
+        // sem lançamentos, a cultura pode ser excluída
+        assertTrue(CulturaRepository(banco).excluir(alface) is ResultadoOperacao.Sucesso)
+
+        assertEquals(ResultadoOperacao.EmUso, repositorio.restaurar(apagado))
+        assertNull(repositorio.buscarColheita(id))
+    }
+
     /** Cenário 10.1 da especificação, passando pelo banco. */
     @Test
     fun cenarioDeExemploPeloBanco() = runTest {

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
+import br.edu.ifba.gestaorural.data.repository.ResultadoOperacao
 import br.edu.ifba.gestaorural.data.local.entity.Cultura
 import br.edu.ifba.gestaorural.data.local.entity.Equipamento
 import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
@@ -37,6 +38,7 @@ import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
 import br.edu.ifba.gestaorural.ui.componentes.EstadoVazio
 import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagem
+import br.edu.ifba.gestaorural.ui.componentes.LocalMostrarMensagemComAcao
 import br.edu.ifba.gestaorural.ui.componentes.Seletor
 import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
@@ -60,10 +62,21 @@ fun TelaLancamento(
     ),
 ) {
     val mostrar = LocalMostrarMensagem.current
+    val mostrarComAcao = LocalMostrarMensagemComAcao.current
     val mensagem = vm.concluido?.let { stringResource(it) }
+    val textoDesfazer = stringResource(R.string.acao_desfazer)
+    val textoRestaurado = stringResource(R.string.msg_lancamento_restaurado)
+    val textoNaoRestaurado = stringResource(R.string.msg_lancamento_nao_restaurado)
     LaunchedEffect(mensagem) {
         if (mensagem != null) {
-            mostrar(mensagem)
+            if (vm.apagado != null) {
+                mostrarComAcao(mensagem, textoDesfazer) {
+                    val restaurado = vm.desfazerExclusao() is ResultadoOperacao.Sucesso
+                    mostrar(if (restaurado) textoRestaurado else textoNaoRestaurado)
+                }
+            } else {
+                mostrar(mensagem)
+            }
             aoConcluir()
         }
     }

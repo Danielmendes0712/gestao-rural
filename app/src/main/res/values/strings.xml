@@ -18,6 +18,7 @@
     <string name="acao_cancelar">Cancelar</string>
     <string name="acao_editar">Editar</string>
     <string name="acao_excluir">Excluir</string>
+    <string name="acao_desfazer">Desfazer</string>
 
     <!-- Geral -->
     <string name="tela_em_construcao">Esta tela está em construção.</string>
@@ -219,6 +220,8 @@
     <string name="msg_gasto_registrado">Gasto registrado</string>
     <string name="msg_lancamento_atualizado">Lançamento atualizado</string>
     <string name="msg_lancamento_excluido">Lançamento excluído</string>
+    <string name="msg_lancamento_restaurado">Lançamento recuperado</string>
+    <string name="msg_lancamento_nao_restaurado">Não foi possível recuperar o lançamento</string>
 
     <!-- Histórico da cultura -->
     <string name="cultura_ultimas_colheitas">Últimas colheitas</string>
@@ -257,6 +260,7 @@
 
     <!-- Manutenção -->
     <string name="manutencao_aviso_titulo">Manutenção próxima</string>
+    <string name="manutencao_aviso_titulo_atrasada">Manutenção atrasada</string>
     <string name="manutencao_aviso_item">%1$s: %2$s (%3$s)</string>
     <string name="manutencao_hoje">hoje</string>
     <string name="manutencao_amanha">amanhã</string>
@@ -295,7 +299,7 @@
     <string name="relatorio_sem_culturas">Nenhuma cultura para mostrar.</string>
     <string name="relatorio_producao">Produção</string>
     <string name="relatorio_produtividade">Produtividade</string>
-    <string name="relatorio_produtividade_valor">%1$s %2$s por tarefa · %3$s %2$s por hectare</string>
+    <string name="relatorio_produtividade_valor">%1$s por tarefa · %2$s por hectare</string>
     <string name="relatorio_sem_area">Informe o tamanho da área para ver a produtividade</string>
     <string name="relatorio_receita">Receita</string>
     <string name="relatorio_gastos_diretos">Gastos diretos</string>
@@ -306,6 +310,11 @@
     <!-- Redesign (etapa 7) -->
     <string name="inicio_resultado_mes">Resultado do mês</string>
     <string name="inicio_registrar">Registrar</string>
+    <string name="inicio_primeiros_passos">Primeiros passos</string>
+    <string name="inicio_passo_culturas">1. Cadastre o que você planta ou cria, como alface, mandioca ou ovos.</string>
+    <string name="inicio_passo_registrar">2. Registre colheitas, vendas e gastos pelos botões de Registrar, aqui no Início.</string>
+    <string name="inicio_passo_relatorios">3. Veja quanto produziu, gastou e lucrou na aba Relatórios.</string>
+    <string name="inicio_cadastrar_cultura">Cadastrar cultura</string>
     <string name="inicio_hoje">Hoje</string>
     <string name="inicio_ontem">Ontem</string>
     <string name="config_secao_aparencia">Aparência</string>
