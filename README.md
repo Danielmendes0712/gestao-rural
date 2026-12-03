@@ -54,7 +54,7 @@ Gera um APK instalável (assinado com a chave de depuração do Android):
 ./gradlew gerarApkTeste
 ```
 
-O arquivo fica em `app/build/apk-teste/gestao-rural-1.0.0-teste.apk`. Para instalar, copie-o para o celular e abra; se o Android pedir, permita a instalação de apps desta origem. Também é possível instalar pelo cabo com `adb install app/build/apk-teste/gestao-rural-1.0.0-teste.apk`.
+O arquivo fica em `app/build/apk-teste/gestao-rural-1.1.1-teste.apk`. Para instalar, copie-o para o celular e abra; se o Android pedir, permita a instalação de apps desta origem. Também é possível instalar pelo cabo com `adb install app/build/apk-teste/gestao-rural-1.1.1-teste.apk`.
 
 ## Aparência
 
@@ -127,11 +127,11 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | 5 | Equipamentos e aviso de manutenção | Concluída (52 unitários e 40 instrumentados passando) |
 | 6 | Relatórios e testes finais | Concluída (62 unitários e 42 instrumentados passando) |
 | 7 | Revisão de usabilidade, redesign (tema claro/escuro) e APK de teste | Concluída (62 unitários e 42 instrumentados passando) |
-| 8 | Correção dos problemas da avaliação heurística: unidade no plural ("200 maços"), aviso "Manutenção atrasada", Desfazer na exclusão de lançamentos, opções de período sempre visíveis nos Relatórios e cartão de primeiros passos no Início | Concluída (77 unitários e 49 instrumentados passando) |
+| 8 | Correção dos problemas da avaliação heurística: unidade no plural ("200 maços"), aviso "Manutenção atrasada", Desfazer na exclusão de lançamentos, opções de período sempre visíveis nos Relatórios e cartão de primeiros passos no Início | Concluída na versão 1.1.1 (77 unitários e 49 instrumentados passando; cartão de primeiros passos conferido no aparelho com os dados apagados) |
 
 ## Testes e critérios de aceite
 
-Resultado da execução em 03/12/2026 (versão 1.0.0 com as correções da etapa 8), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
+Resultado da execução em 03/12/2026 (versão 1.1.1), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
 
 | Tipo | Classes | Testes | Resultado |
 |---|---|---|---|
