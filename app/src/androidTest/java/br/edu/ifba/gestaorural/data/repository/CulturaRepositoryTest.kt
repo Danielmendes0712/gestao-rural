@@ -41,7 +41,7 @@ class CulturaRepositoryTest : BancoEmMemoriaTeste() {
     @Test
     fun rejeitaNomeVazio() = runTest {
         val propriedadeId = criarPropriedade()
-        val cultura = novaCultura(propriedadeId, TipoMedida.UNIDADE, unidadeGeral("maço").id).copy(nome = "  ")
+        val cultura = novaCultura(propriedadeId, TipoMedida.UNIDADE, unidadeGeral("unidade").id).copy(nome = "  ")
         assertEquals(ResultadoOperacao.NomeObrigatorio, repositorio.salvar(cultura))
     }
 
@@ -49,7 +49,7 @@ class CulturaRepositoryTest : BancoEmMemoriaTeste() {
     fun trocaDeTipoComColheitaEBloqueada() = runTest {
         val propriedadeId = criarPropriedade()
         val id = criarCultura(propriedadeId, "Alface", TipoMedida.UNIDADE, "maço")
-        colher(id, unidadeGeral("maço").id, 10.0)
+        colher(id, macoDa(id).id, 10.0)
 
         val trocada = repositorio.buscar(id)!!.copy(tipoMedida = TipoMedida.MASSA, unidadePadraoId = unidadeGeral("quilo (kg)").id)
         assertEquals(ResultadoOperacao.TipoNaoPodeMudar, repositorio.salvar(trocada))
@@ -125,6 +125,45 @@ class CulturaRepositoryTest : BancoEmMemoriaTeste() {
         assertEquals(30.0, resumo.producao, 1e-9)
         assertEquals("quilo (kg)", resumo.unidadePadrao!!.nome)
         assertFalse(resumo.cultura.nome.isBlank())
+    }
+
+    /** Maço, caixa ou cacho variam conforme a cultura: a unidade própria nasce junto com a cultura. */
+    @Test
+    fun culturaNovaComUnidadePropriaComoPadrao() = runTest {
+        val propriedadeId = criarPropriedade()
+        val cultura = novaCultura(propriedadeId, TipoMedida.UNIDADE, unidadeGeral("unidade").id).copy(nome = "Coentro")
+
+        val resultado = repositorio.salvarComUnidadePropria(cultura, nomeUnidade = " maço ", fatorParaBase = 6.0)
+
+        val id = (resultado as ResultadoOperacao.Sucesso).id
+        val salva = repositorio.buscar(id)!!
+        val padrao = banco.unidadeMedidaDao().buscarPorId(salva.unidadePadraoId)!!
+        assertEquals("maço", padrao.nome)
+        assertEquals(id, padrao.culturaId)
+        assertEquals(6.0, padrao.fatorParaBase, 0.0)
+    }
+
+    @Test
+    fun unidadePropriaInvalidaNaoCriaACultura() = runTest {
+        val propriedadeId = criarPropriedade()
+        val cultura = novaCultura(propriedadeId, TipoMedida.UNIDADE, unidadeGeral("unidade").id).copy(nome = "Coentro")
+
+        assertEquals(ResultadoOperacao.ValorInvalido, repositorio.salvarComUnidadePropria(cultura, "maço", 0.0))
+        assertEquals(ResultadoOperacao.ValorInvalido, repositorio.salvarComUnidadePropria(cultura, "maço", -2.0))
+        assertEquals(ResultadoOperacao.NomeObrigatorio, repositorio.salvarComUnidadePropria(cultura, "  ", 6.0))
+        assertTrue(repositorio.listarDaPropriedade(propriedadeId).isEmpty())
+    }
+
+    @Test
+    fun culturaExistentePassaAUsarUnidadePropriaNova() = runTest {
+        val propriedadeId = criarPropriedade()
+        val id = criarCultura(propriedadeId, "Banana", TipoMedida.UNIDADE, "unidade")
+
+        repositorio.salvarComUnidadePropria(repositorio.buscar(id)!!, "cacho", 12.0)
+
+        val padrao = banco.unidadeMedidaDao().buscarPorId(repositorio.buscar(id)!!.unidadePadraoId)!!
+        assertEquals("cacho", padrao.nome)
+        assertEquals(id, padrao.culturaId)
     }
 
     private fun novaCultura(propriedadeId: Long, tipo: TipoMedida, unidadeId: Long) =

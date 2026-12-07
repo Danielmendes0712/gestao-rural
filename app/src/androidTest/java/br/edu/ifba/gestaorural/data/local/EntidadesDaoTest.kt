@@ -73,8 +73,8 @@ class EntidadesDaoTest : BancoEmMemoriaTeste() {
         dao.inserir(UnidadeMedida(culturaId = mandiocaId, nome = "caixa", tipoMedida = TipoMedida.MASSA, fatorParaBase = 25_000.0))
 
         val daBanana = dao.observarCompativeis(bananaId).first().map { it.nome }
-        // 4 gerais de UNIDADE + "cacho"; nada de massa nem a unidade própria da mandioca.
-        assertEquals(5, daBanana.size)
+        // 3 gerais de UNIDADE (unidade, dúzia, cento) + "cacho"; nada de massa nem a unidade própria da mandioca.
+        assertEquals(4, daBanana.size)
         assertTrue("cacho" in daBanana)
         assertFalse("caixa" in daBanana)
         assertFalse("quilo (kg)" in daBanana)
@@ -85,7 +85,7 @@ class EntidadesDaoTest : BancoEmMemoriaTeste() {
     fun colheitaEVenda() = runTest {
         val propriedadeId = criarPropriedade()
         val culturaId = criarCultura(propriedadeId)
-        val maco = unidadeGeral("maço")
+        val maco = macoDa(culturaId)
         val colheitaId = banco.colheitaDao().inserir(
             Colheita(culturaId = culturaId, unidadeId = maco.id, data = hoje, quantidade = 120.0, quantidadeBase = 120.0)
         )

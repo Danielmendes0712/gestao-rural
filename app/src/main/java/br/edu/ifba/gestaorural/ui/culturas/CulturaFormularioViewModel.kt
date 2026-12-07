@@ -59,6 +59,9 @@ class CulturaFormularioViewModel(
         private set
     @get:StringRes var erroGeral by mutableStateOf<Int?>(null)
         private set
+    /** Diálogo de nova unidade própria aberto (ex.: maço, cacho, caixa). */
+    var criandoUnidade by mutableStateOf(false)
+        private set
     /** Quantidade de unidades próprias que serão removidas; não nulo = pedir confirmação. */
     var confirmarRemocao by mutableStateOf<Int?>(null)
         private set
@@ -106,6 +109,28 @@ class CulturaFormularioViewModel(
         erroUnidade = null
     }
 
+    fun abrirNovaUnidade() {
+        criandoUnidade = true
+    }
+
+    fun fecharNovaUnidade() {
+        criandoUnidade = false
+    }
+
+    /**
+     * A unidade própria só é gravada junto com a cultura, ao salvar. Até lá ela fica na lista com
+     * id 0 e já selecionada como padrão; escolher outra unidade ou outro tipo a descarta.
+     */
+    fun aoCriarUnidade(nomeUnidade: String, tipoUnidade: TipoMedida, fatorParaBase: Double) {
+        val nova = UnidadeMedida(
+            id = NOVA_UNIDADE, culturaId = id, nome = nomeUnidade, tipoMedida = tipoUnidade, fatorParaBase = fatorParaBase,
+        )
+        unidadesDisponiveis = unidadesDisponiveis.filter { it.id != NOVA_UNIDADE } + nova
+        unidadePadrao = nova
+        erroUnidade = null
+        criandoUnidade = false
+    }
+
     fun aoMudarArea(nova: Area?) {
         area = nova
     }
@@ -132,13 +157,17 @@ class CulturaFormularioViewModel(
         erroUnidade = if (unidade == null && tipoEscolhido != null) R.string.erro_escolha_unidade else null
         if (erroNome != null || erroTipo != null || erroUnidade != null || tipoEscolhido == null || unidade == null) return
 
+        val novaUnidade = unidade.takeIf { it.id == NOVA_UNIDADE }
+        // Com unidade própria nova, a cultura é gravada antes com uma unidade geral do mesmo tipo.
+        val unidadeInicial = novaUnidade?.let { sugestaoPadrao(tipoEscolhido, unidadesDisponiveis.filter { u -> u.culturaId == null }) }
+            ?: unidade
         val cultura = Cultura(
             id = id,
             propriedadeId = propriedadeId,
             areaId = area?.id,
             nome = nome,
             tipoMedida = tipoEscolhido,
-            unidadePadraoId = unidade.id,
+            unidadePadraoId = unidadeInicial.id,
             ativa = ativa,
         )
         viewModelScope.launch {
@@ -150,7 +179,12 @@ class CulturaFormularioViewModel(
                 }
             }
             confirmarRemocao = null
-            when (culturaRepository.salvar(cultura)) {
+            val resultado = if (novaUnidade != null) {
+                culturaRepository.salvarComUnidadePropria(cultura, novaUnidade.nome, novaUnidade.fatorParaBase)
+            } else {
+                culturaRepository.salvar(cultura)
+            }
+            when (resultado) {
                 is ResultadoOperacao.Sucesso -> salvo = true
                 ResultadoOperacao.TipoNaoPodeMudar -> erroGeral = R.string.cultura_tipo_bloqueado
                 ResultadoOperacao.UnidadeIncompativel -> erroUnidade = R.string.erro_unidade_incompativel
@@ -161,5 +195,10 @@ class CulturaFormularioViewModel(
 
     fun cancelarConfirmacao() {
         confirmarRemocao = null
+    }
+
+    private companion object {
+        /** Id provisório da unidade própria ainda não gravada. */
+        const val NOVA_UNIDADE = 0L
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: desativa o backup em nuvem; permite apenas transferência direta entre aparelhos. -->
+<!-- Android 12+: nenhum dado vai para o backup em nuvem nem para a transferência entre aparelhos,
+     que o allowBackup="false" sozinho não bloqueia nessas versões. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />
@@ -8,4 +9,11 @@
         <exclude domain="sharedpref" />
         <exclude domain="external" />
     </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
 </data-extraction-rules>

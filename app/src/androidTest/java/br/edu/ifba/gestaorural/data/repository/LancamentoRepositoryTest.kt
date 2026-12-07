@@ -68,8 +68,33 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
         val alface = criarCultura(criarPropriedade())
         assertEquals(
             ResultadoOperacao.ValorInvalido,
-            repositorio.salvarVenda(0, alface, unidadeGeral("maço").id, hoje, 10.0, 0),
+            repositorio.salvarVenda(0, alface, macoDa(alface).id, hoje, 10.0, 0),
         )
+    }
+
+    /** Quantidades e valores negativos, gasto zerado e gasto de cultura inexistente não são gravados. */
+    @Test
+    fun valoresInvalidosSaoRejeitados() = runTest {
+        val propriedadeId = criarPropriedade()
+        val alface = criarCultura(propriedadeId)
+        val maco = macoDa(alface).id
+
+        assertEquals(ResultadoOperacao.QuantidadeInvalida, repositorio.salvarColheita(0, alface, maco, hoje, -5.0))
+        assertEquals(ResultadoOperacao.QuantidadeInvalida, repositorio.salvarVenda(0, alface, maco, hoje, -1.0, 1_000))
+        assertEquals(ResultadoOperacao.ValorInvalido, repositorio.salvarVenda(0, alface, maco, hoje, 10.0, -1_000))
+        assertEquals(
+            ResultadoOperacao.ValorInvalido,
+            repositorio.salvarGasto(0, propriedadeId, null, null, hoje, CategoriaGasto.ENERGIA, null, 0),
+        )
+        assertEquals(
+            ResultadoOperacao.ValorInvalido,
+            repositorio.salvarGasto(0, propriedadeId, null, null, hoje, CategoriaGasto.ENERGIA, null, -500),
+        )
+        assertEquals(
+            ResultadoOperacao.NaoEncontrado,
+            repositorio.salvarGasto(0, propriedadeId, 999, null, hoje, CategoriaGasto.INSUMOS, null, 500),
+        )
+        assertEquals(ResumoFinanceiro(0, 0, 0), repositorio.observarResumo(novembro).first())
     }
 
     @Test
@@ -98,7 +123,7 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
     fun exclusaoDesfeitaDevolveOMesmoLancamentoEOResumo() = runTest {
         val propriedadeId = criarPropriedade()
         val alface = criarCultura(propriedadeId)
-        val id = (repositorio.salvarVenda(0, alface, unidadeGeral("maço").id, hoje, 150.0, 30_000) as ResultadoOperacao.Sucesso).id
+        val id = (repositorio.salvarVenda(0, alface, macoDa(alface).id, hoje, 150.0, 30_000) as ResultadoOperacao.Sucesso).id
         val original = repositorio.buscarVenda(id)!!
         val resumoAntes = repositorio.observarResumo(novembro).first()
 
@@ -115,7 +140,7 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
     fun colheitaEGastoTambemPodemSerRestaurados() = runTest {
         val propriedadeId = criarPropriedade()
         val alface = criarCultura(propriedadeId)
-        val colheita = (repositorio.salvarColheita(0, alface, unidadeGeral("maço").id, hoje, 200.0) as ResultadoOperacao.Sucesso).id
+        val colheita = (repositorio.salvarColheita(0, alface, macoDa(alface).id, hoje, 200.0) as ResultadoOperacao.Sucesso).id
         val gasto = (repositorio.salvarGasto(0, propriedadeId, null, null, hoje, CategoriaGasto.AGUA, null, 1_500) as ResultadoOperacao.Sucesso).id
         val colheitaOriginal = repositorio.buscarColheita(colheita)
         val gastoOriginal = repositorio.buscarGasto(gasto)
@@ -136,7 +161,7 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
     fun restaurarFalhaSeACulturaFoiExcluidaNoMeioTempo() = runTest {
         val propriedadeId = criarPropriedade()
         val alface = criarCultura(propriedadeId)
-        val id = (repositorio.salvarColheita(0, alface, unidadeGeral("maço").id, hoje, 10.0) as ResultadoOperacao.Sucesso).id
+        val id = (repositorio.salvarColheita(0, alface, macoDa(alface).id, hoje, 10.0) as ResultadoOperacao.Sucesso).id
         val apagado = repositorio.excluirGuardando(TipoLancamento.COLHEITA, id)!!
         // sem lançamentos, a cultura pode ser excluída
         assertTrue(CulturaRepository(banco).excluir(alface) is ResultadoOperacao.Sucesso)
@@ -153,7 +178,7 @@ class LancamentoRepositoryTest : BancoEmMemoriaTeste() {
             Area(propriedadeId = propriedadeId, nome = "Horta", tamanhoM2 = ConversaoArea.paraM2(1.0, UnidadeArea.TAREFA))
         )
         val alface = criarCultura(propriedadeId, "Alface", TipoMedida.UNIDADE, "maço", areaId = horta)
-        val maco = unidadeGeral("maço").id
+        val maco = macoDa(alface).id
 
         repositorio.salvarColheita(0, alface, maco, hoje.withDayOfMonth(5), 120.0)
         repositorio.salvarColheita(0, alface, maco, hoje.withDayOfMonth(19), 80.0)

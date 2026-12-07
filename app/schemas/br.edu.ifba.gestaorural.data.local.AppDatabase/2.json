@@ -1,0 +1,706 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "6fd9c58eabe3f05b8622c6907b734857",
+    "entities": [
+      {
+        "tableName": "propriedade",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `areaTotalM2` REAL, `unidadeAreaPreferida` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "areaTotalM2",
+            "columnName": "areaTotalM2",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "unidadeAreaPreferida",
+            "columnName": "unidadeAreaPreferida",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "area",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propriedadeId` INTEGER NOT NULL, `nome` TEXT NOT NULL, `tamanhoM2` REAL, FOREIGN KEY(`propriedadeId`) REFERENCES `propriedade`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propriedadeId",
+            "columnName": "propriedadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tamanhoM2",
+            "columnName": "tamanhoM2",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_area_propriedadeId",
+            "unique": false,
+            "columnNames": [
+              "propriedadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_area_propriedadeId` ON `${TABLE_NAME}` (`propriedadeId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propriedade",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propriedadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "cultura",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propriedadeId` INTEGER NOT NULL, `areaId` INTEGER, `nome` TEXT NOT NULL, `tipoMedida` TEXT NOT NULL, `unidadePadraoId` INTEGER NOT NULL, `ativa` INTEGER NOT NULL, FOREIGN KEY(`propriedadeId`) REFERENCES `propriedade`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`areaId`) REFERENCES `area`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`unidadePadraoId`) REFERENCES `unidade_medida`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propriedadeId",
+            "columnName": "propriedadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "areaId",
+            "columnName": "areaId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoMedida",
+            "columnName": "tipoMedida",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unidadePadraoId",
+            "columnName": "unidadePadraoId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ativa",
+            "columnName": "ativa",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_cultura_propriedadeId",
+            "unique": false,
+            "columnNames": [
+              "propriedadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cultura_propriedadeId` ON `${TABLE_NAME}` (`propriedadeId`)"
+          },
+          {
+            "name": "index_cultura_areaId",
+            "unique": false,
+            "columnNames": [
+              "areaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cultura_areaId` ON `${TABLE_NAME}` (`areaId`)"
+          },
+          {
+            "name": "index_cultura_unidadePadraoId",
+            "unique": false,
+            "columnNames": [
+              "unidadePadraoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_cultura_unidadePadraoId` ON `${TABLE_NAME}` (`unidadePadraoId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propriedade",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propriedadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "area",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "areaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "unidade_medida",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "unidadePadraoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "unidade_medida",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `culturaId` INTEGER, `nome` TEXT NOT NULL, `tipoMedida` TEXT NOT NULL, `fatorParaBase` REAL NOT NULL, FOREIGN KEY(`culturaId`) REFERENCES `cultura`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "culturaId",
+            "columnName": "culturaId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipoMedida",
+            "columnName": "tipoMedida",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fatorParaBase",
+            "columnName": "fatorParaBase",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_unidade_medida_culturaId",
+            "unique": false,
+            "columnNames": [
+              "culturaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_unidade_medida_culturaId` ON `${TABLE_NAME}` (`culturaId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cultura",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "culturaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "colheita",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `culturaId` INTEGER NOT NULL, `unidadeId` INTEGER NOT NULL, `data` INTEGER NOT NULL, `quantidade` REAL NOT NULL, `quantidadeBase` REAL NOT NULL, FOREIGN KEY(`culturaId`) REFERENCES `cultura`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`unidadeId`) REFERENCES `unidade_medida`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "culturaId",
+            "columnName": "culturaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unidadeId",
+            "columnName": "unidadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantidade",
+            "columnName": "quantidade",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantidadeBase",
+            "columnName": "quantidadeBase",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_colheita_culturaId",
+            "unique": false,
+            "columnNames": [
+              "culturaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_colheita_culturaId` ON `${TABLE_NAME}` (`culturaId`)"
+          },
+          {
+            "name": "index_colheita_unidadeId",
+            "unique": false,
+            "columnNames": [
+              "unidadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_colheita_unidadeId` ON `${TABLE_NAME}` (`unidadeId`)"
+          },
+          {
+            "name": "index_colheita_data",
+            "unique": false,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_colheita_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cultura",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "culturaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "unidade_medida",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "unidadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "venda",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `culturaId` INTEGER NOT NULL, `unidadeId` INTEGER NOT NULL, `data` INTEGER NOT NULL, `quantidade` REAL NOT NULL, `quantidadeBase` REAL NOT NULL, `valorTotalCentavos` INTEGER NOT NULL, FOREIGN KEY(`culturaId`) REFERENCES `cultura`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`unidadeId`) REFERENCES `unidade_medida`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "culturaId",
+            "columnName": "culturaId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unidadeId",
+            "columnName": "unidadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantidade",
+            "columnName": "quantidade",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantidadeBase",
+            "columnName": "quantidadeBase",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "valorTotalCentavos",
+            "columnName": "valorTotalCentavos",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_venda_culturaId",
+            "unique": false,
+            "columnNames": [
+              "culturaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venda_culturaId` ON `${TABLE_NAME}` (`culturaId`)"
+          },
+          {
+            "name": "index_venda_unidadeId",
+            "unique": false,
+            "columnNames": [
+              "unidadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venda_unidadeId` ON `${TABLE_NAME}` (`unidadeId`)"
+          },
+          {
+            "name": "index_venda_data",
+            "unique": false,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_venda_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "cultura",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "culturaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "unidade_medida",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "unidadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "equipamento",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propriedadeId` INTEGER NOT NULL, `nome` TEXT NOT NULL, `tipo` TEXT NOT NULL, `dataAquisicao` INTEGER, `proximaManutencao` INTEGER, FOREIGN KEY(`propriedadeId`) REFERENCES `propriedade`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propriedadeId",
+            "columnName": "propriedadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataAquisicao",
+            "columnName": "dataAquisicao",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "proximaManutencao",
+            "columnName": "proximaManutencao",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_equipamento_propriedadeId",
+            "unique": false,
+            "columnNames": [
+              "propriedadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_equipamento_propriedadeId` ON `${TABLE_NAME}` (`propriedadeId`)"
+          },
+          {
+            "name": "index_equipamento_proximaManutencao",
+            "unique": false,
+            "columnNames": [
+              "proximaManutencao"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_equipamento_proximaManutencao` ON `${TABLE_NAME}` (`proximaManutencao`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propriedade",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propriedadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "gasto",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `propriedadeId` INTEGER NOT NULL, `culturaId` INTEGER, `equipamentoId` INTEGER, `data` INTEGER NOT NULL, `categoria` TEXT NOT NULL, `descricao` TEXT, `valorCentavos` INTEGER NOT NULL, FOREIGN KEY(`propriedadeId`) REFERENCES `propriedade`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`culturaId`) REFERENCES `cultura`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`equipamentoId`) REFERENCES `equipamento`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "propriedadeId",
+            "columnName": "propriedadeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "culturaId",
+            "columnName": "culturaId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "equipamentoId",
+            "columnName": "equipamentoId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "descricao",
+            "columnName": "descricao",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "valorCentavos",
+            "columnName": "valorCentavos",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_gasto_propriedadeId",
+            "unique": false,
+            "columnNames": [
+              "propriedadeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gasto_propriedadeId` ON `${TABLE_NAME}` (`propriedadeId`)"
+          },
+          {
+            "name": "index_gasto_culturaId",
+            "unique": false,
+            "columnNames": [
+              "culturaId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gasto_culturaId` ON `${TABLE_NAME}` (`culturaId`)"
+          },
+          {
+            "name": "index_gasto_equipamentoId",
+            "unique": false,
+            "columnNames": [
+              "equipamentoId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gasto_equipamentoId` ON `${TABLE_NAME}` (`equipamentoId`)"
+          },
+          {
+            "name": "index_gasto_data",
+            "unique": false,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_gasto_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "propriedade",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "propriedadeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "cultura",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "culturaId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "equipamento",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "equipamentoId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6fd9c58eabe3f05b8622c6907b734857')"
+    ]
+  }
+}

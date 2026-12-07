@@ -104,7 +104,7 @@
     <string name="unidade_editar">Editar unidade</string>
     <string name="unidade_adicionar">Adicionar unidade</string>
     <string name="unidade_nome">Nome da unidade</string>
-    <string name="unidade_nome_dica">Ex.: cacho, caixa, saca de cacau</string>
+    <string name="unidade_nome_dica">Ex.: maço, cacho, caixa, saca de cacau</string>
     <string name="unidade_generica">unidade</string>
     <string name="unidade_mede">Esta unidade mede:</string>
     <string name="unidade_pergunta_kg">Quantos kg pesa 1 %1$s?</string>
@@ -133,6 +133,7 @@
     <string name="cultura_tipo_bloqueado">O tipo de medida não pode mudar porque esta cultura já tem colheitas ou vendas.</string>
     <string name="cultura_unidade_padrao">Unidade padrão</string>
     <string name="cultura_unidade_padrao_dica">Usada nos relatórios e já sugerida nos lançamentos</string>
+    <string name="cultura_criar_unidade">Criar unidade própria (ex.: maço, cacho)</string>
     <string name="cultura_area">Área</string>
     <string name="cultura_sem_area">Sem área</string>
     <string name="cultura_area_dica">Opcional</string>

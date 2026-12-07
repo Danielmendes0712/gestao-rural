@@ -15,6 +15,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifba.gestaorural.R
 import br.edu.ifba.gestaorural.data.local.entity.Area
 import br.edu.ifba.gestaorural.domain.model.TipoMedida
+import br.edu.ifba.gestaorural.ui.componentes.BotaoAdicionar
+import br.edu.ifba.gestaorural.ui.componentes.DialogoUnidade
+import br.edu.ifba.gestaorural.ui.componentes.EdicaoUnidade
 import br.edu.ifba.gestaorural.ui.componentes.LayoutFormulario
 import br.edu.ifba.gestaorural.ui.componentes.CampoTexto
 import br.edu.ifba.gestaorural.ui.componentes.DialogoConfirmacao
@@ -93,6 +96,7 @@ fun TelaCulturaFormulario(
                 dica = stringResource(R.string.cultura_unidade_padrao_dica),
                 erro = vm.erroUnidade?.let { stringResource(it) },
             )
+            BotaoAdicionar(texto = stringResource(R.string.cultura_criar_unidade), aoClicar = vm::abrirNovaUnidade)
         }
 
         val semArea = stringResource(R.string.cultura_sem_area)
@@ -111,6 +115,15 @@ fun TelaCulturaFormulario(
         vm.erroGeral?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
         }
+    }
+
+    if (vm.criandoUnidade) {
+        DialogoUnidade(
+            edicao = EdicaoUnidade(unidade = null, tipoFixo = vm.tipo, conversaoBloqueada = false),
+            aoSalvar = vm::aoCriarUnidade,
+            aoExcluir = null,
+            aoFechar = vm::fecharNovaUnidade,
+        )
     }
 
     vm.confirmarRemocao?.let { quantidade ->

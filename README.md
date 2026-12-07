@@ -2,7 +2,7 @@
 
 Aplicativo Android de gestão produtiva e financeira para agricultores familiares, desenvolvido como Trabalho de Conclusão de Curso (TCC) de Daniel Mendes do Nascimento, no curso de Análise e Desenvolvimento de Sistemas do IFBA.
 
-O aplicativo permite que o produtor saiba **quanto produz, quanto gasta e quanto lucra**, por cultura e no total. Ele funciona **sem internet**: não declara a permissão `INTERNET`, e nenhum dado sai do aparelho.
+O aplicativo permite que o produtor saiba **quanto produz, quanto gasta e quanto lucra**, por cultura e no total. Ele funciona **sem internet**: não declara a permissão `INTERNET`, o backup automático do Android está desligado e nenhum dado sai do aparelho.
 
 A especificação completa está em [ESPECIFICACAO.md](ESPECIFICACAO.md). As boas práticas de código, testes, validação de resultados e uso de fontes ficam em [CLAUDE.md](CLAUDE.md).
 
@@ -54,7 +54,7 @@ Gera um APK instalável (assinado com a chave de depuração do Android):
 ./gradlew gerarApkTeste
 ```
 
-O arquivo fica em `app/build/apk-teste/gestao-rural-1.1.1-teste.apk`. Para instalar, copie-o para o celular e abra; se o Android pedir, permita a instalação de apps desta origem. Também é possível instalar pelo cabo com `adb install app/build/apk-teste/gestao-rural-1.1.1-teste.apk`.
+O arquivo fica em `app/build/apk-teste/gestao-rural-1.2.0-teste.apk`. Para instalar, copie-o para o celular e abra; se o Android pedir, permita a instalação de apps desta origem. Também é possível instalar pelo cabo com `adb install app/build/apk-teste/gestao-rural-1.2.0-teste.apk`.
 
 ## Aparência
 
@@ -85,7 +85,7 @@ adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.
 adb shell am instrument -w br.edu.ifba.gestaorural.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-O esquema do banco é exportado pelo Room em `app/schemas/`.
+O esquema do banco é exportado pelo Room em `app/schemas/` (versão atual: 2). O teste de migração (`MigracaoTest`) cria um banco da versão 1 com esse esquema e o abre na versão 2.
 
 ## Estrutura de pastas
 
@@ -128,15 +128,16 @@ app/src/androidTest/ // testes de DAO e repositório com Room em memória
 | 6 | Relatórios e testes finais | Concluída (62 unitários e 42 instrumentados passando) |
 | 7 | Revisão de usabilidade, redesign (tema claro/escuro) e APK de teste | Concluída (62 unitários e 42 instrumentados passando) |
 | 8 | Correção dos problemas da avaliação heurística: unidade no plural ("200 maços"), aviso "Manutenção atrasada", Desfazer na exclusão de lançamentos, opções de período sempre visíveis nos Relatórios e cartão de primeiros passos no Início | Concluída na versão 1.1.1 (77 unitários e 49 instrumentados passando; cartão de primeiros passos conferido no aparelho com os dados apagados) |
+| 9 | Observações do orientador: backup automático do Android desligado; maço como unidade própria de cada cultura ("Quantas unidades tem 1 maço?"), criada já no cadastro da cultura; migração do banco 1 → 2; novos testes de cenário com várias culturas e unidades, valores inválidos e migração | Concluída na versão 1.2.0 (77 unitários e 58 instrumentados passando; migração e cenário 10.1 conferidos no aparelho) |
 
 ## Testes e critérios de aceite
 
-Resultado da execução em 03/12/2026 (versão 1.1.1), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
+Resultado da execução em 07/12/2026 (versão 1.2.0), com os testes instrumentados rodando num Samsung Galaxy A73 (Android 16).
 
 | Tipo | Classes | Testes | Resultado |
 |---|---|---|---|
 | Unitários (`app/src/test`) | 12 | 77 | 77 passaram |
-| Instrumentados (`app/src/androidTest`) | 10 | 49 | 49 passaram |
+| Instrumentados (`app/src/androidTest`) | 12 | 58 | 58 passaram |
 
 Critérios de aceite (seção 10 da especificação):
 
@@ -144,6 +145,7 @@ Critérios de aceite (seção 10 da especificação):
 |---|---|---|
 | Funciona com o modo avião ativado | App fechado e reaberto com o modo avião ligado; navegação do Início aos relatórios | Atendido |
 | Manifest sem a permissão `INTERNET` | `aapt dump permissions` no APK final: só a permissão interna do AndroidX | Atendido |
+| Backup automático desligado | Teste `ConfiguracaoBackupTest` (falhou antes da correção, com `FLAG_ALLOW_BACKUP` ligado; passa na 1.2.0) | Atendido |
 | Todos os testes da seção 9 passam | Tabela acima | Atendido |
-| Relatórios batem com o cenário 10.1 | Testes `GeradorRelatorioTest` e `RelatorioRepositoryTest` e conferência na tela: produção 200 maços; 200 maços/tarefa (459,1/ha); receita R$ 300,00; resultado da Alface R$ 240,00; resultado da propriedade R$ 150,00; preço médio R$ 2,00/maço | Atendido |
+| Relatórios batem com o cenário 10.1 | Testes `GeradorRelatorioTest` e `RelatorioRepositoryTest` e conferência na tela da versão 1.2.0, com o maço criado como unidade própria da Alface: produção 200 maços; 200 maços/tarefa (459,1/ha); receita R$ 300,00; resultado da Alface R$ 240,00; resultado da propriedade R$ 150,00; preço médio R$ 2,00/maço | Atendido |
 | Dados permanecem após fechar e reabrir | App encerrado à força (`am force-stop`) e reaberto com os dados intactos | Atendido |

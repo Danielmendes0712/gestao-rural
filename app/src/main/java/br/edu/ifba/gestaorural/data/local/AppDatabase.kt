@@ -27,7 +27,7 @@ import br.edu.ifba.gestaorural.data.local.entity.Venda
         Propriedade::class, Area::class, Cultura::class, UnidadeMedida::class,
         Colheita::class, Venda::class, Equipamento::class, Gasto::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -48,6 +48,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun criar(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, NOME_ARQUIVO)
                 .addCallback(SeedDados.callback)
+                .addMigrations(Migracoes.DE_1_PARA_2)
                 .build()
     }
 }

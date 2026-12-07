@@ -28,7 +28,7 @@ class ConsultasPeriodoTest : BancoEmMemoriaTeste() {
     @Test
     fun colheitasPorPeriodo() = runTest {
         val culturaId = criarCultura(criarPropriedade())
-        val unidadeId = unidadeGeral("maço").id
+        val unidadeId = macoDa(culturaId).id
         datas.forEach {
             banco.colheitaDao().inserir(Colheita(culturaId = culturaId, unidadeId = unidadeId, data = it, quantidade = 1.0, quantidadeBase = 1.0))
         }
@@ -39,7 +39,7 @@ class ConsultasPeriodoTest : BancoEmMemoriaTeste() {
     @Test
     fun vendasPorPeriodo() = runTest {
         val culturaId = criarCultura(criarPropriedade())
-        val unidadeId = unidadeGeral("maço").id
+        val unidadeId = macoDa(culturaId).id
         datas.forEach {
             banco.vendaDao().inserir(Venda(culturaId = culturaId, unidadeId = unidadeId, data = it, quantidade = 1.0, quantidadeBase = 1.0, valorTotalCentavos = 100))
         }

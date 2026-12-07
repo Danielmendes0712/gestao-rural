@@ -143,6 +143,36 @@ class CulturaRepository(private val banco: AppDatabase) {
         }
     }
 
+    /**
+     * Salva a cultura e cria uma unidade própria dela (ex.: "maço" = 6 unidades), que passa a ser a
+     * unidade padrão. Tudo na mesma transação: se algo falhar, nem a cultura nem a unidade ficam gravadas.
+     * A cultura é gravada primeiro com a unidade geral recebida, porque a unidade própria precisa do id dela.
+     */
+    suspend fun salvarComUnidadePropria(
+        cultura: Cultura,
+        nomeUnidade: String,
+        fatorParaBase: Double,
+    ): ResultadoOperacao {
+        if (!RegrasCadastro.nomeValido(nomeUnidade)) return ResultadoOperacao.NomeObrigatorio
+        if (!RegrasCadastro.valorPositivo(fatorParaBase)) return ResultadoOperacao.ValorInvalido
+
+        return banco.withTransaction {
+            val salva = salvar(cultura)
+            if (salva !is ResultadoOperacao.Sucesso) return@withTransaction salva
+            val unidadeId = unidadeDao.inserir(
+                UnidadeMedida(
+                    culturaId = salva.id,
+                    nome = nomeUnidade.trim(),
+                    tipoMedida = cultura.tipoMedida,
+                    fatorParaBase = fatorParaBase,
+                )
+            )
+            val gravada = culturaDao.buscarPorId(salva.id) ?: return@withTransaction ResultadoOperacao.NaoEncontrado
+            culturaDao.atualizar(gravada.copy(unidadePadraoId = unidadeId))
+            salva
+        }
+    }
+
     suspend fun definirAtiva(id: Long, ativa: Boolean) = culturaDao.definirAtiva(id, ativa)
 
     /** Só exclui cultura sem colheitas, vendas e gastos; caso contrário, retorna [ResultadoOperacao.EmUso]. */

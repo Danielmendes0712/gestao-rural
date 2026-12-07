@@ -60,7 +60,7 @@ O aplicativo atende **agricultores familiares de baixa renda** que hoje não reg
 | RNF03 | Linguagem simples, sem jargão técnico; ícones de fácil reconhecimento; botões e áreas de toque com no mínimo 48dp; fonte confortável para leitura |
 | RNF04 | Rodar em Android 8.0 (API 26) ou superior |
 | RNF05 | Valores monetários exibidos no formato brasileiro (R$ 1.234,56) e datas no formato dd/MM/aaaa |
-| RNF06 | Nenhum dado é enviado para fora do aparelho |
+| RNF06 | Nenhum dado é enviado para fora do aparelho. O backup automático do Android fica desligado (`allowBackup="false"` e regras de extração que excluem a nuvem e a transferência entre aparelhos) |
 
 ### 3.3 Fora do escopo desta versão
 
@@ -244,9 +244,10 @@ Na criação do banco, inserir as unidades gerais (`culturaId = null`):
 | unidade | UNIDADE | 1 |
 | dúzia | UNIDADE | 12 |
 | cento | UNIDADE | 100 |
-| maço | UNIDADE | 1 |
 
-O usuário pode criar unidades próprias por cultura (ex.: "cacho de banana" = 1 unidade, "saca de cacau" com outro peso, "caixa de mamão" = 20 unidades).
+O usuário pode criar unidades próprias por cultura (ex.: "maço de alface" = 1 unidade, "maço de coentro" = 6 unidades, "cacho de banana" = 12 unidades, "saca de cacau" com outro peso, "caixa de mamão" = 20 unidades), inclusive no próprio cadastro da cultura, já como unidade padrão.
+
+O maço não é unidade geral desde a versão 1.2.0 (banco versão 2): quantas unidades ele tem muda de uma cultura para outra. A migração 1 → 2 cria um maço próprio, com o mesmo fator, para cada cultura que usava o maço geral e aponta os lançamentos para ele; as quantidades gravadas não mudam.
 
 ### 6.5 Conversão de área
 
@@ -354,7 +355,7 @@ Ao final de cada módulo, executar os testes e relatar quantos passaram. Os resu
 
 ### 10.1 Cenário de exemplo para conferência
 - Propriedade com área "Horta" de 1 tarefa (4.356 m²).
-- Cultura "Alface", tipo UNIDADE, unidade padrão "maço", área "Horta".
+- Cultura "Alface", tipo UNIDADE, unidade padrão "maço" (unidade própria da Alface, 1 maço = 1 unidade), área "Horta".
 - Colheitas no mês: 120 maços e 80 maços.
 - Venda: 150 maços por R$ 300,00.
 - Gasto direto (insumos, Alface): R$ 60,00. Gasto geral (energia): R$ 90,00.

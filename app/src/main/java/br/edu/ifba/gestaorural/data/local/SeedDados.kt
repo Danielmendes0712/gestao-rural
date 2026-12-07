@@ -18,8 +18,9 @@ object SeedDados {
         UnidadeInicial("unidade", TipoMedida.UNIDADE, 1.0),
         UnidadeInicial("dúzia", TipoMedida.UNIDADE, 12.0),
         UnidadeInicial("cento", TipoMedida.UNIDADE, 100.0),
-        UnidadeInicial("maço", TipoMedida.UNIDADE, 1.0),
     )
+    // O maço não é unidade geral: quantas unidades ele tem muda de uma cultura para outra,
+    // então o produtor o cria como unidade própria da cultura (versão 1.2.0, banco versão 2).
 
     /** Callback registrado no construtor do banco; roda uma única vez, quando o banco é criado. */
     val callback = object : RoomDatabase.Callback() {

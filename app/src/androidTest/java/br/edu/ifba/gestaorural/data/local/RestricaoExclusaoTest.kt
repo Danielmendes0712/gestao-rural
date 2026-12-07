@@ -37,7 +37,7 @@ class RestricaoExclusaoTest : BancoEmMemoriaTeste() {
     fun culturaComColheitaNaoPodeSerExcluida() = runTest {
         val culturaId = criarCultura(criarPropriedade())
         banco.colheitaDao().inserir(
-            Colheita(culturaId = culturaId, unidadeId = unidadeGeral("maço").id, data = hoje, quantidade = 10.0, quantidadeBase = 10.0)
+            Colheita(culturaId = culturaId, unidadeId = macoDa(culturaId).id, data = hoje, quantidade = 10.0, quantidadeBase = 10.0)
         )
         val cultura = banco.culturaDao().buscarPorId(culturaId)!!
         esperarBloqueio { banco.culturaDao().excluir(cultura) }
@@ -57,8 +57,8 @@ class RestricaoExclusaoTest : BancoEmMemoriaTeste() {
 
     @Test
     fun unidadeEmUsoNaoPodeSerExcluida() = runTest {
-        criarCultura(criarPropriedade()) // usa "maço" como unidade padrão
-        esperarBloqueio { banco.unidadeMedidaDao().excluir(unidadeGeral("maço")) }
+        val culturaId = criarCultura(criarPropriedade()) // usa o maço próprio como unidade padrão
+        esperarBloqueio { banco.unidadeMedidaDao().excluir(macoDa(culturaId)) }
     }
 
     @Test

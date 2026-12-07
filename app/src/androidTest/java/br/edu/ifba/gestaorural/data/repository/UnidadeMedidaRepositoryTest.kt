@@ -63,8 +63,8 @@ class UnidadeMedidaRepositoryTest : BancoEmMemoriaTeste() {
 
     @Test
     fun exclusaoBloqueadaQuandoEmUso() = runTest {
-        criarCultura(criarPropriedade()) // usa "maço" como padrão
-        assertEquals(ResultadoOperacao.EmUso, repositorio.excluir(unidadeGeral("maço")))
+        val alface = criarCultura(criarPropriedade()) // usa o maço próprio como padrão
+        assertEquals(ResultadoOperacao.EmUso, repositorio.excluir(macoDa(alface)))
 
         val cento = unidadeGeral("cento")
         assertTrue(repositorio.excluir(cento) is ResultadoOperacao.Sucesso)

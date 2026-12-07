@@ -36,19 +36,42 @@ abstract class BancoEmMemoriaTeste {
     protected suspend fun unidadeGeral(nome: String): UnidadeMedida =
         banco.unidadeMedidaDao().listarGerais().first { it.nome == nome }
 
+    /** Unidade própria "maço" da cultura (1 maço = 1 unidade), criada por [criarCultura]. */
+    protected suspend fun macoDa(culturaId: Long): UnidadeMedida =
+        banco.unidadeMedidaDao().listarCompativeis(TipoMedida.UNIDADE, culturaId)
+            .first { it.nome == MACO && it.culturaId == culturaId }
+
+    /**
+     * Cria a cultura com a unidade padrão pedida. O maço não é unidade geral desde a versão 1.2.0:
+     * pedido como padrão, ele é criado como unidade própria da cultura.
+     */
     protected suspend fun criarCultura(
         propriedadeId: Long,
         nome: String = "Alface",
         tipo: TipoMedida = TipoMedida.UNIDADE,
-        unidadePadrao: String = "maço",
+        unidadePadrao: String = MACO,
         areaId: Long? = null,
-    ): Long = banco.culturaDao().inserir(
-        Cultura(
-            propriedadeId = propriedadeId,
-            areaId = areaId,
-            nome = nome,
-            tipoMedida = tipo,
-            unidadePadraoId = unidadeGeral(unidadePadrao).id,
+    ): Long {
+        val geral = if (unidadePadrao == MACO) "unidade" else unidadePadrao
+        val id = banco.culturaDao().inserir(
+            Cultura(
+                propriedadeId = propriedadeId,
+                areaId = areaId,
+                nome = nome,
+                tipoMedida = tipo,
+                unidadePadraoId = unidadeGeral(geral).id,
+            )
         )
-    )
+        if (unidadePadrao == MACO) {
+            val maco = banco.unidadeMedidaDao().inserir(
+                UnidadeMedida(culturaId = id, nome = MACO, tipoMedida = TipoMedida.UNIDADE, fatorParaBase = 1.0)
+            )
+            banco.culturaDao().atualizar(banco.culturaDao().buscarPorId(id)!!.copy(unidadePadraoId = maco))
+        }
+        return id
+    }
+
+    private companion object {
+        const val MACO = "maço"
+    }
 }

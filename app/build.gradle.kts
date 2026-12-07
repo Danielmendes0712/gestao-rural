@@ -17,8 +17,8 @@ android {
         applicationId = "br.edu.ifba.gestaorural"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -40,6 +40,11 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // O teste de migração lê os esquemas exportados pelo Room.
+    sourceSets {
+        getByName("androidTest").assets.directories.add("$projectDir/schemas")
     }
 }
 
