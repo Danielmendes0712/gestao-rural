@@ -1,5 +1,6 @@
 package br.edu.ifba.gestaorural.ui.navegacao
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,7 +134,10 @@ private fun EstruturaApp(
                     },
                     navigationIcon = {
                         if (mostrarVoltar) {
-                            IconButton(onClick = { navController.navigateUp() }) {
+                            // Passa pelo mesmo caminho do voltar do sistema, para que uma tela com dados
+                            // não salvos possa perguntar antes de sair (BackHandler).
+                            val despachante = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+                            IconButton(onClick = { despachante?.onBackPressed() ?: navController.navigateUp() }) {
                                 Icon(painterResource(R.drawable.ic_voltar), stringResource(R.string.acao_voltar))
                             }
                         }

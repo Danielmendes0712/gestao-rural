@@ -112,6 +112,10 @@
     <string name="unidade_equivale_kg">1 %1$s = %2$s kg</string>
     <string name="unidade_equivale_uma_unidade">1 %1$s = %2$s unidade</string>
     <string name="unidade_equivale_unidades">1 %1$s = %2$s unidades</string>
+    <string name="unidade_com_equivalencia">%1$s (%2$s)</string>
+    <string name="unidade_equivalencia_kg">%1$s kg</string>
+    <string name="unidade_equivalencia_uma_unidade">%1$s unidade</string>
+    <string name="unidade_equivalencia_unidades">%1$s unidades</string>
     <string name="unidade_bloqueada">Esta unidade já foi usada em colheitas ou vendas. Só o nome pode ser alterado.</string>
     <string name="unidade_excluir">Excluir unidade</string>
     <string name="unidade_excluir_titulo">Excluir unidade?</string>
@@ -204,6 +208,10 @@
     <string name="lancamento_excluir">Excluir lançamento</string>
     <string name="lancamento_excluir_titulo">Excluir lançamento?</string>
     <string name="lancamento_excluir_texto">Este lançamento será apagado e os relatórios serão recalculados.</string>
+    <string name="lancamento_descartar_titulo">Descartar o lançamento?</string>
+    <string name="lancamento_descartar_texto">Os dados digitados ainda não foram salvos.</string>
+    <string name="acao_descartar">Descartar</string>
+    <string name="lancamento_preco_por_unidade">%1$s por %2$s</string>
     <string name="lancamento_gasto_geral_curto">Gasto geral</string>
     <string name="lancamento_valor_receita">+ %1$s</string>
     <string name="lancamento_valor_despesa">− %1$s</string>

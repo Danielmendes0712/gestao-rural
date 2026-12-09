@@ -77,6 +77,25 @@ fun textoEquivalencia(unidade: UnidadeMedida): String {
     }
 }
 
+/**
+ * Nome da unidade nas listas de lançamento. A unidade própria da cultura mostra quanto vale
+ * ("maço (6 unidades)"), porque o mesmo nome muda de valor entre culturas; as gerais ficam só com o nome.
+ */
+@Composable
+fun textoUnidadeNaLista(unidade: UnidadeMedida): String {
+    if (unidade.culturaId == null) return unidade.nome
+    val valor = RegrasCadastro.entradaDoFator(unidade.fatorParaBase, unidade.tipoMedida)
+    val numero = FormatacaoQuantidade.formatar(valor, casasDecimais = 3)
+    val equivalencia = when (unidade.tipoMedida) {
+        TipoMedida.MASSA -> stringResource(R.string.unidade_equivalencia_kg, numero)
+        TipoMedida.UNIDADE -> stringResource(
+            if (valor == 1.0) R.string.unidade_equivalencia_uma_unidade else R.string.unidade_equivalencia_unidades,
+            numero,
+        )
+    }
+    return stringResource(R.string.unidade_com_equivalencia, unidade.nome, equivalencia)
+}
+
 /** Ex.: "200 maços". */
 fun textoQuantidade(valor: Double, unidade: UnidadeMedida?): String =
     FormatacaoQuantidade.formatarComUnidade(valor, unidade?.nome)

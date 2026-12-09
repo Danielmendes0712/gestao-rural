@@ -23,6 +23,13 @@ object FormatacaoQuantidade {
             .joinToString(" ")
 
     /**
+     * Unidade exibida ao lado do campo de quantidade, concordando com o que já foi digitado
+     * ("50" → "maços"). Enquanto o campo está vazio ou inválido, fica o nome cadastrado.
+     */
+    fun sufixoDoCampo(unidade: String, textoQuantidade: String): String =
+        lerQuantidade(textoQuantidade)?.let { concordar(unidade, it, CASAS_DO_CAMPO) } ?: unidade
+
+    /**
      * Põe o nome da unidade no plural quando a quantidade pede.
      * O singular vale de 1 até menos de 2 ("1,5 quilo"), como na norma do português.
      * A decisão usa o número já arredondado para não exibir "2 maço" quando o valor é 1,999.
@@ -57,4 +64,7 @@ object FormatacaoQuantidade {
     }
 
     private const val VOGAIS = "aeiouáéíóúâêôã"
+
+    // O formulário aceita até três casas, as mesmas usadas ao reabrir um lançamento para edição.
+    private const val CASAS_DO_CAMPO = 3
 }

@@ -17,6 +17,8 @@ import br.edu.ifba.gestaorural.data.repository.LancamentoRepository
 import br.edu.ifba.gestaorural.data.repository.PropriedadeRepository
 import br.edu.ifba.gestaorural.data.repository.ResultadoOperacao
 import br.edu.ifba.gestaorural.data.repository.UnidadeMedidaRepository
+import br.edu.ifba.gestaorural.domain.calculo.ConversaoQuantidade
+import br.edu.ifba.gestaorural.domain.calculo.Indicadores
 import br.edu.ifba.gestaorural.domain.calculo.RegrasLancamento
 import br.edu.ifba.gestaorural.domain.model.CategoriaGasto
 import br.edu.ifba.gestaorural.domain.model.TipoLancamento
@@ -96,6 +98,37 @@ class LancamentoViewModel(
     var apagado by mutableStateOf<LancamentoApagado?>(null)
         private set
 
+    /**
+     * Verdadeiro depois que o usuário mexe em algum campo. O que o formulário preenche sozinho
+     * (data do dia, cultura única, unidade padrão) não conta, para não perguntar à toa ao voltar.
+     */
+    var alterado by mutableStateOf(false)
+        private set
+    var confirmarDescarte by mutableStateOf(false)
+        private set
+
+    /** Unidade ao lado da quantidade, concordando com o número digitado ("50 maços"). */
+    val sufixoQuantidade: String?
+        get() = unidade?.let { FormatacaoQuantidade.sufixoDoCampo(it.nome, quantidadeTexto) }
+
+    /**
+     * Preço por unidade da venda que está sendo digitada, para o produtor perceber se lançou o preço
+     * de um maço no lugar do total. Usa a mesma regra do preço médio dos relatórios (regra 11).
+     */
+    val precoPorUnidadeCentavos: Long?
+        get() {
+            if (tipo != TipoLancamento.VENDA) return null
+            val u = unidade ?: return null
+            val quantidade = FormatacaoQuantidade.lerQuantidade(quantidadeTexto)
+                ?.takeIf { RegrasLancamento.quantidadeValida(it) } ?: return null
+            val valor = FormatacaoMoeda.lerCentavos(valorTexto)?.takeIf { RegrasLancamento.valorValido(it) } ?: return null
+            return Indicadores.precoMedioCentavos(
+                receitaCentavos = valor,
+                quantidadeVendidaBase = ConversaoQuantidade.paraBase(quantidade, u.fatorParaBase),
+                fatorUnidadePadrao = u.fatorParaBase,
+            )
+        }
+
     private var propriedadeId = 0L
 
     init {
@@ -109,7 +142,7 @@ class LancamentoViewModel(
             val atual = cultura ?: culturaDoGasto
             culturas = todas.filter { it.ativa || it.id == atual?.id }
 
-            if (!edicao && tipo != TipoLancamento.GASTO && culturas.size == 1) selecionarCultura(culturas.first())
+            if (!edicao && tipo != TipoLancamento.GASTO && culturas.size == 1) aplicarCultura(culturas.first())
             carregando = false
         }
     }
@@ -149,9 +182,15 @@ class LancamentoViewModel(
 
     fun aoMudarData(nova: LocalDate) {
         data = nova
+        alterado = true
     }
 
     fun selecionarCultura(nova: Cultura) {
+        alterado = true
+        aplicarCultura(nova)
+    }
+
+    private fun aplicarCultura(nova: Cultura) {
         cultura = nova
         erroCultura = null
         erroUnidade = null
@@ -159,34 +198,41 @@ class LancamentoViewModel(
     }
 
     fun aoMudarUnidade(nova: UnidadeMedida) {
+        alterado = true
         unidade = nova
         erroUnidade = null
     }
 
     fun aoMudarQuantidade(texto: String) {
+        alterado = true
         quantidadeTexto = texto
         erroQuantidade = null
     }
 
     fun aoMudarValor(texto: String) {
+        alterado = true
         valorTexto = texto
         erroValor = null
     }
 
     fun aoMudarCategoria(nova: CategoriaGasto) {
+        alterado = true
         categoria = nova
         erroCategoria = null
     }
 
     fun aoMudarCulturaDoGasto(nova: Cultura?) {
+        alterado = true
         culturaDoGasto = nova
     }
 
     fun aoMudarEquipamento(novo: Equipamento?) {
+        alterado = true
         equipamento = novo
     }
 
     fun aoMudarDescricao(texto: String) {
+        alterado = true
         descricao = texto
     }
 
@@ -281,6 +327,14 @@ class LancamentoViewModel(
      */
     suspend fun desfazerExclusao(): ResultadoOperacao =
         apagado?.let { lancamentoRepository.restaurar(it) } ?: ResultadoOperacao.NaoEncontrado
+
+    fun pedirDescarte() {
+        confirmarDescarte = true
+    }
+
+    fun cancelarDescarte() {
+        confirmarDescarte = false
+    }
 
     fun cancelarExclusao() {
         confirmarExclusao = false

@@ -98,4 +98,20 @@ class FormatacaoQuantidadeTest {
         assertEquals("cachos", FormatacaoQuantidade.pluralizar("cachos"))
         assertEquals("un", FormatacaoQuantidade.pluralizar("un"))
     }
+
+    @Test
+    fun sufixoDoCampoConcordaComAQuantidadeDigitada() {
+        assertEquals("maços", FormatacaoQuantidade.sufixoDoCampo("maço", "50"))
+        assertEquals("maço", FormatacaoQuantidade.sufixoDoCampo("maço", "1"))
+        assertEquals("maço", FormatacaoQuantidade.sufixoDoCampo("maço", "1,5"))
+        assertEquals("maços", FormatacaoQuantidade.sufixoDoCampo("maço", "2"))
+        assertEquals("quilos (kg)", FormatacaoQuantidade.sufixoDoCampo("quilo (kg)", "1.250,5"))
+    }
+
+    @Test
+    fun sufixoDoCampoVazioOuInvalidoMantemONomeDaUnidade() {
+        assertEquals("maço", FormatacaoQuantidade.sufixoDoCampo("maço", ""))
+        assertEquals("maço", FormatacaoQuantidade.sufixoDoCampo("maço", "   "))
+        assertEquals("maço", FormatacaoQuantidade.sufixoDoCampo("maço", "dois"))
+    }
 }

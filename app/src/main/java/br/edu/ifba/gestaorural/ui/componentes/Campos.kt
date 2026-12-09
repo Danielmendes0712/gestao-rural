@@ -58,7 +58,17 @@ fun CampoTexto(
         singleLine = true,
         isError = erro != null,
         supportingText = apoio?.let { { Text(it) } },
-        suffix = sufixo?.let { { Text(it) } },
+        // A unidade vai na área do ícone final, sempre visível. O sufixo do Material 3 depende de uma
+        // animação ligada ao foco e, no aparelho, às vezes sumia depois que o foco passava ao campo seguinte.
+        trailingIcon = sufixo?.let {
+            {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(end = 16.dp),
+                )
+            }
+        },
         prefix = prefixo?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(
             keyboardType = teclado,

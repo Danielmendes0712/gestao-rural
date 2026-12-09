@@ -1,5 +1,6 @@
 package br.edu.ifba.gestaorural.ui.lancamento
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,8 @@ import br.edu.ifba.gestaorural.ui.componentes.TelaCarregando
 import br.edu.ifba.gestaorural.ui.componentes.fabricaViewModel
 import br.edu.ifba.gestaorural.ui.componentes.icone
 import br.edu.ifba.gestaorural.ui.componentes.rotulo
+import br.edu.ifba.gestaorural.ui.componentes.textoUnidadeNaLista
+import br.edu.ifba.gestaorural.util.FormatacaoMoeda
 
 @Composable
 fun TelaLancamento(
@@ -84,6 +87,7 @@ fun TelaLancamento(
         TelaCarregando()
         return
     }
+    BackHandler(enabled = vm.alterado && vm.concluido == null, onBack = vm::pedirDescarte)
 
     val descricaoExcluir = stringResource(R.string.lancamento_excluir)
     ConfigurarBarraSuperior(
@@ -101,6 +105,20 @@ fun TelaLancamento(
         vm.erroGeral?.let {
             Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
         }
+    }
+
+    if (vm.confirmarDescarte) {
+        DialogoConfirmacao(
+            titulo = stringResource(R.string.lancamento_descartar_titulo),
+            texto = stringResource(R.string.lancamento_descartar_texto),
+            textoConfirmar = stringResource(R.string.acao_descartar),
+            aoConfirmar = {
+                vm.cancelarDescarte()
+                aoConcluir()
+            },
+            aoCancelar = vm::cancelarDescarte,
+            destrutivo = true,
+        )
     }
 
     if (vm.confirmarExclusao) {
@@ -145,7 +163,7 @@ private fun CamposColheitaOuVenda(vm: LancamentoViewModel, aoCadastrarCultura: (
             rotulo = stringResource(R.string.lancamento_unidade),
             opcoes = vm.unidades,
             selecionado = vm.unidade,
-            textoDe = { it.nome },
+            textoDe = { textoUnidadeNaLista(it) },
             aoSelecionar = vm::aoMudarUnidade,
             erro = vm.erroUnidade?.let { stringResource(it) },
         )
@@ -154,7 +172,7 @@ private fun CamposColheitaOuVenda(vm: LancamentoViewModel, aoCadastrarCultura: (
         valor = vm.quantidadeTexto,
         aoMudar = vm::aoMudarQuantidade,
         rotulo = stringResource(R.string.lancamento_quantidade),
-        sufixo = vm.unidade?.nome,
+        sufixo = vm.sufixoQuantidade,
         teclado = KeyboardType.Decimal,
         erro = vm.erroQuantidade?.let { stringResource(it) },
     )
@@ -166,8 +184,17 @@ private fun CamposColheitaOuVenda(vm: LancamentoViewModel, aoCadastrarCultura: (
             prefixo = stringResource(R.string.lancamento_prefixo_real),
             teclado = KeyboardType.Decimal,
             erro = vm.erroValor?.let { stringResource(it) },
+            dica = precoPorUnidade(vm),
         )
     }
+}
+
+/** "R$ 2,00 por maço", enquanto quantidade e valor forem válidos. */
+@Composable
+private fun precoPorUnidade(vm: LancamentoViewModel): String? {
+    val centavos = vm.precoPorUnidadeCentavos ?: return null
+    val unidade = vm.unidade ?: return null
+    return stringResource(R.string.lancamento_preco_por_unidade, FormatacaoMoeda.formatarCentavos(centavos), unidade.nome)
 }
 
 /** Gasto: valor → categoria → cultura (opcional) → equipamento (opcional) → descrição (opcional). */
